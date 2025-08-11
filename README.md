@@ -60,19 +60,18 @@ AEDS-II
 │
 ├── c/
 ├── java/
+│
 ├── labs/
+│ ├── apostilas/
+│ │ └── labs.pdf
+│ └── respostas/
+│
 ├── listas/
-├── quizzes/
-│ └── conjunto1/
-│   └── quizzes 1
+│ ├── apostilas/
+│ │ └── listas.pdf
+│ └── respostas/
 │
-│ └── conjunto2/
-│   └── quizzes 2
-│
-│ └── conjunto3/
-│   └── quizzes 3
-│
-├── tps/
+└── tps/
 ```
 
 ---
