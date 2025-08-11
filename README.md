@@ -1,6 +1,6 @@
 # AEDs-II
 
-## 🚀 Atalhos Rápidos
+### 🚀 Atalhos Rápidos
 
 - 📝 [Quizzes](./quizzes)  
 - ⚙️ [Dados e códigos em C](./c)  
@@ -9,35 +9,26 @@
 - 📄 [Listas](./listas)  
 
 ---
-### 1️⃣ Quizzes
-- **Descrição:** Exercícios avaliativos semanais de revisão dos conteúdos estudados nas aulas. Cada conjunto foi passado antes de cada prova. Exemplo: conjunto 1 = passado antes da prova 1.  
-- **Objetivo:** Reforçar conceitos e praticar a lógica de programação.  
-- **Acesso:**  
-[Conjunto 1](./quizzes/conjunto1/)  
-[Conjunto 2](./quizzes/conjunto2/)  
-[Conjunto 3](./quizzes/conjunto3/)  
 
----
-
-### 2️⃣ C
+### 1️⃣ C
 - **Descrição:** Exercícios e exemplos práticos em `C`  
 - **Acesso:** [Abrir C](./c)
 
 ---
 
-### 3️⃣ Java
+### 2️⃣ Java
 - **Descrição:** Exercícios e exemplos práticos em `Java`  
 - **Acesso:** [Abrir Java](./java)
 
 ---
 
-### 4️⃣ Laboratórios
+### 3️⃣ Laboratórios
 - **Descrição:** Exercícios feitos no laboratório  
 - **Acesso:** [Labs](./labs)
 
 ---
 
-### 5️⃣ Listas
+### 4️⃣ Listas
 - **Descrição:** Listas de exercícios  
 - **Acesso:** [Listas](./listas)
 
@@ -54,7 +45,7 @@
 
 ---
 
-### Disposição do Repositório
+### Anotações
 ```
 AEDS-II
 │
