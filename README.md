@@ -53,14 +53,8 @@ AEDS-II
 ├── java/
 │
 ├── labs/
-│ ├── apostilas/
-│ │ └── labs.pdf
-│ └── respostas/
 │
 ├── listas/
-│ ├── apostilas/
-│ │ └── listas.pdf
-│ └── respostas/
 │
 └── tps/
 ```
