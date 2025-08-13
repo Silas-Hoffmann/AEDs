@@ -2,7 +2,6 @@ package lab01;
 import java.util.*;
 
 public class lab0101 {
-
     public static int contador(String texto, int quantidade){
         for (int i=0;i<texto.length();i++){
             if (texto.charAt(i)>='A' && texto.charAt(i)<='Z'){

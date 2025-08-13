@@ -45,17 +45,14 @@
 
 ---
 
-### Anotações
+### Ordenação do Repositório
 ```
 AEDS-II
 │
-├── c/
-├── java/
-│
+├── estudo_c/
+├── estudo_java/
 ├── labs/
-│
 ├── listas/
-│
 └── tps/
 ```
 
