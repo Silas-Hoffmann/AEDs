@@ -1,0 +1,13 @@
+# Arquivos objeto
+*.o
+*.obj
+
+# Executáveis
+*.exe
+*.out
+*.app
+
+# Debug
+*.pdb
+*.ilk
+*.idb
