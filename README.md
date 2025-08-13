@@ -2,7 +2,6 @@
 
 ### 🚀 Atalhos Rápidos
 
-- 📝 [Quizzes](./quizzes)  
 - ⚙️ [Dados e códigos em C](./c)  
 - ☕ [Dados e códigos em Java](./java)  
 - 💻 [Labs](./labs/)  
@@ -35,7 +34,7 @@
 ---
 
 ### 📌 Observações  
- - Este repositório será atualizado constantemente conforme o avanço da disciplina
+ - Este repositório será atualizado conforme o avanço da disciplina
 
 ---
 
