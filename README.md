@@ -44,19 +44,6 @@
 
 ---
 
-### Ordenação do Repositório
-```
-AEDS-II
-│
-├── estudo_c/
-├── estudo_java/
-├── labs/
-├── listas/
-└── tps/
-```
-
----
-
 ### 🧑‍💻 Autor
 **Nome:** Silas Hoffmann Reis Viana   
 **Curso:** Ciência da Computação - PUC Minas
