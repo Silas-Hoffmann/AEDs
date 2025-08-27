@@ -4,7 +4,6 @@
 
 # Executáveis
 *.exe
-*.out
 *.app
 
 # Debug

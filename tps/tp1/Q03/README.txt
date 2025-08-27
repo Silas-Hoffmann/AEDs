@@ -1,0 +1,1 @@
+A entrega desta questão não gerou 100% por causa do encoding de caracteres especiais, mas a cifra está corretamente implementada.

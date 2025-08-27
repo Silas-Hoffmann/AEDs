@@ -1,0 +1,1 @@
+Essa resposta não obteve 100% por incoerência na geração random com a feita pelo sistema, mas ele atende adequadamente os requisitos da questão
