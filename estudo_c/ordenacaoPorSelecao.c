@@ -1,4 +1,4 @@
-// Lista nao precisa estar ordenada
+// Selection Sort
 // Algoritmo de ordenacao da lista
 
 #include <stdio.h>

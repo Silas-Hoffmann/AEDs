@@ -10,3 +10,6 @@
 *.pdb
 *.ilk
 *.idb
+
+# Pastas extras
+.vscode/
