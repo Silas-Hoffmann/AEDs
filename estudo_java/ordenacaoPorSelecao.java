@@ -1,7 +1,6 @@
 // Selection Sort
 // Algoritmo de ordenacao da lista
 
-package estudo_java;
 import java.util.*;
 
 public class ordenacaoPorSelecao {

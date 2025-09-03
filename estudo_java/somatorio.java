@@ -1,4 +1,3 @@
-package estudo_java;
 import java.util.*;
 
 public class somatorio {
