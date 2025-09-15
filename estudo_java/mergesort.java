@@ -36,11 +36,11 @@ public class mergesort {
         }
     }
 
-    public static void mergesort(int esq, int dir) {
+    public static void MergeSort(int esq, int dir) {
         if (esq < dir) {
             int meio = (esq + dir) / 2;
-            mergesort(esq, meio);
-            mergesort(meio + 1, dir);
+            MergeSort(esq, meio);
+            MergeSort(meio + 1, dir);
             intercalar(esq, meio, dir);
         }
     }
@@ -57,7 +57,7 @@ public class mergesort {
             array[i] = sc.nextInt();
         }
 
-        mergesort(0, n - 1);
+        MergeSort(0, n - 1);
 
         System.out.println("Vetor ordenado:");
         for (int i = 0; i < n; i++) {
