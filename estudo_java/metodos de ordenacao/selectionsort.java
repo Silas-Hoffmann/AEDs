@@ -3,7 +3,7 @@
 
 import java.util.*;
 
-public class ordenacaoPorSelecao {
+public class selectionsort {
     public static void main(String args[]){
         Scanner sc = new Scanner (System.in); // abre o scanner
         String string = sc.nextLine(); // le a string

@@ -21,12 +21,12 @@ public class tp04 {
 
     public static void formateDate(int index){
         if (index < 0 || index >= date.length) {
-            System.out.println("Index inválido.");
+            System.out.println("Index invalido.");
             return;
         }
         if (date[index] == null || date[index].isEmpty()) {
-        date[index] = "00/00/0000"; // default se data vazia
-        return;
+            date[index] = "00/00/0000"; // default se data vazia
+            return;
         }
 
         String[] parts = date[index].split(" ");
