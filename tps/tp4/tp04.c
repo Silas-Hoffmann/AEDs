@@ -3,7 +3,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-char filepath[22] = "tps/tp4/tmp/games.csv";
 typedef struct {
     int id;
     char name[500];
@@ -11,8 +10,8 @@ typedef struct {
     int owners;
     float price;
     char languages[500];
-    char metacritic[10];
-    char userScore[10];
+    int metacritic;
+    int userScore;
     int achievements;
     char publishers[500];
     char developers[500];
@@ -21,8 +20,113 @@ typedef struct {
     char tags[2000];
 }games;
 
-void formateDate(int index, games *game){
-    int len = strlen(game[index].date);
+void exibirValor(int valor){
+    if (valor == 0){
+        printf("0.0 ## ");
+    }
+    else{
+        printf("%d ## ", valor);
+    }
+}
+
+void formatacoes(games *game){
+    char novaString[2000];
+    int j=0;
+
+    // languages
+    int len = strlen(game->languages);
+    for (int i=0; i<len; i++,j++){
+        if (game->languages[i]==',' && game->languages[i+1]!=' '){
+            novaString[j] = ',';
+            novaString[j+1] = ' ';
+            j++;
+        }if (game->languages[i]=='\''){
+            j--;
+        } else {
+            novaString[j] = game->languages[i];
+        }
+    }
+    novaString[j] = '\0';
+    strcpy(game->languages, novaString);
+
+    // categories
+    len = strlen(game->categories);
+    j=0;
+    for (int i=0; i<len; i++,j++){
+        if (game->categories[i]==',' && game->categories[i+1]!=' '){
+            novaString[j] = ',';
+            novaString[j+1] = ' ';
+            j++;
+        } else {
+            novaString[j] = game->categories[i];
+        }
+    }
+    novaString[j] = '\0';
+    strcpy(game->categories, novaString);
+
+    // genres
+    len = strlen(game->genres);
+    j=0;
+    for (int i=0; i<len; i++,j++){
+        if (game->genres[i]==',' && game->genres[i+1]!=' '){
+            novaString[j] = ',';
+            novaString[j+1] = ' ';
+            j++;
+        } else {
+            novaString[j] = game->genres[i];
+        }
+    }
+    novaString[j] = '\0';
+    strcpy(game->genres, novaString);
+
+    // tags
+    len = strlen(game->tags);
+    j=0;
+    for (int i=0; i<len; i++,j++){
+        if (game->tags[i]==',' && game->tags[i+1]!=' '){
+            novaString[j] = ',';
+            novaString[j+1] = ' ';
+            j++;
+        } else {
+            novaString[j] = game->tags[i];
+        }
+    }
+    novaString[j] = '\0';
+    strcpy(game->tags, novaString);
+
+    // publishers
+    len = strlen(game->publishers);
+    j=0;
+    for (int i=0; i<len; i++,j++){
+        if (game->publishers[i]==',' && game->publishers[i+1]!=' '){
+            novaString[j] = ',';
+            novaString[j+1] = ' ';
+            j++;
+        } else {
+            novaString[j] = game->publishers[i];
+        }
+    }
+    novaString[j] = '\0';
+    strcpy(game->publishers, novaString);
+
+    // developers
+    len = strlen(game->developers);
+    j=0;
+    for (int i=0; i<len; i++,j++){
+        if (game->developers[i]==',' && game->developers[i+1]!=' '){
+            novaString[j] = ',';
+            novaString[j+1] = ' ';
+            j++;
+        } else {
+            novaString[j] = game->developers[i];
+        }
+    }
+    novaString[j] = '\0';
+    strcpy(game->developers, novaString);
+}
+
+void formateDate(games *game){
+    int len = strlen(game->date);
 
     // formatacao do dia
     char dia[2]="00";
@@ -30,50 +134,50 @@ void formateDate(int index, games *game){
     char ano[4]="0000";
     char novaData[15] = "00/00/0000";
     int i=4;
-    while (game[index].date[i]!=','){
-        dia[i-4] = game[index].date[i];
+    while (game->date[i]!=','){
+        dia[i-4] = game->date[i];
         i++;
     }
 
     // formatacao do mes
-    if (game[index].date[0]=='J' || game[index].date[0]=='j'){
-        if (game[index].date[1]=='a'){
+    if (game->date[0]=='J' || game->date[0]=='j'){
+        if (game->date[1]=='a'){
             mes[0] = '0'; mes[1] = '1';
-        } else if (game[index].date[2]=='n'){
+        } else if (game->date[2]=='n'){
              mes[0] = '0'; mes[1] = '6'; 
-        } else if (game[index].date[2]=='l'){ 
+        } else if (game->date[2]=='l'){ 
             mes[0] = '0'; mes[1] = '7';
         } 
-    }else if (game[index].date[0]=='F' || game[index].date[0]=='f'){ 
+    }else if (game->date[0]=='F' || game->date[0]=='f'){ 
         mes[0] = '0'; mes[1] = '2'; 
-    }else if (game[index].date[0]=='M' || game[index].date[0]=='m'){ 
-        if (game[index].date[2]=='r'){ 
+    }else if (game->date[0]=='M' || game->date[0]=='m'){ 
+        if (game->date[2]=='r'){ 
             mes[0] = '0'; mes[1] = '3'; 
-        }else if (game[index].date[2]=='y'){ 
+        }else if (game->date[2]=='y'){ 
             mes[0] = '0'; mes[1] = '5'; } 
-    }else if (game[index].date[0]=='A' || game[index].date[0]=='a'){ 
-        if (game[index].date[1]=='p'){
+    }else if (game->date[0]=='A' || game->date[0]=='a'){ 
+        if (game->date[1]=='p'){
             mes[0] = '0'; mes[1] = '4'; 
-        }else if (game[index].date[1]=='u'){ 
+        }else if (game->date[1]=='u'){ 
             mes[0] = '0'; mes[1] = '8'; 
         } 
-    }else if (game[index].date[0]=='S' || game[index].date[0]=='s'){ 
+    }else if (game->date[0]=='S' || game->date[0]=='s'){ 
         mes[0] = '0'; mes[1] = '9'; 
     } 
-    else if (game[index].date[0]=='O' || game[index].date[0]=='o'){ 
+    else if (game->date[0]=='O' || game->date[0]=='o'){ 
         mes[0] = '1'; mes[1] = '0';
     }
-    else if (game[index].date[0]=='N' || game[index].date[0]=='n'){ 
+    else if (game->date[0]=='N' || game->date[0]=='n'){ 
         mes[0] = '1'; mes[1] = '1'; 
     }
-    else if (game[index].date[0]=='D' || game[index].date[0]=='d'){ 
+    else if (game->date[0]=='D' || game->date[0]=='d'){ 
         mes[0] = '1'; mes[1] = '2'; 
     }
 
     // formatacao do ano
     i=0;
     for (i=0;i<4;i++){
-        ano[3-i] = game[index].date[len-i-1];
+        ano[3-i] = game->date[len-i-1];
     }
 
     // formatacao e atribuicao da data
@@ -91,38 +195,77 @@ void formateDate(int index, games *game){
         novaData[i] = ano[j];
     }
     novaData[10] = '\0';
-    strcpy(game[index].date, novaData);
+    strcpy(game->date, novaData);
 }
 
-void criarCsv(){
+void lerCsv(games *game, int idBuscado){
+    // necessario adicionar "/" no comeco do caminho para executar no linux. Exemplo: "/tmp/games.csv"
+    FILE *arquivo = fopen("tmp/games.csv", "r"); 
+    if (arquivo == NULL){
+        printf("Erro ao abrir o arquivo\n");
+        exit(1);
+    }
+    char linha[3000];
 
-}
+    fgets(linha, sizeof(linha), arquivo); // descarta cabecalho
 
-void Quicksort(int esquerda, int direita){
+    while (fgets(linha, sizeof(linha), arquivo) != NULL){
+        fscanf(arquivo, "%d,", &game->id);
+        fscanf(arquivo, "%[^,],", game->name);
+        fscanf(arquivo, "\"%[^\"]\",", game->date);
+        fscanf(arquivo, "%d,", &game->owners);
+        fscanf(arquivo, "%f,", &game->price);
+        fscanf(arquivo, "\"[%[^]]]\",", game->languages);
+        fscanf(arquivo, "%d,", &game->metacritic);
+        fscanf(arquivo, "%d,", &game->userScore);
+        fscanf(arquivo, "%d,", &game->achievements);
 
-}
-
-void pesquisaBinaria(int valor, int index){
-
+        if (fscanf(arquivo, "\"%[^\"]\",", game->publishers) != 1) {
+            fscanf(arquivo, "%[^,],", game->publishers);
+        }
+        if (fscanf(arquivo, "\"%[^\"]\",", game->developers) != 1) {
+            fscanf(arquivo, "%[^,],", game->developers);
+        }
+        fscanf(arquivo, "\"%[^\"]\",", game->categories);
+        if (fscanf(arquivo, "\"%[^\"]\",", game->genres) != 1) {
+            fscanf(arquivo, "%[^,],", game->genres);
+        }
+        fscanf(arquivo, "\"%[^\"]\",", game->tags);
+        
+        if (game->id == idBuscado){
+            formateDate(game);
+            formatacoes(game);
+            printf("=> ");
+            printf("%d ## ", game->id);
+            printf("%s ## ", game->name);
+            printf("%s ## ", game->date);
+            printf("%d ## ", game->owners);
+            printf("%.2f ## ", game->price);
+            printf("[%s] ## ", game->languages);
+            exibirValor(game->metacritic);
+            exibirValor(game->userScore);
+            printf("%d ## ", game->achievements);
+            printf("[%s] ## ", game->publishers);
+            printf("[%s] ## ", game->developers);
+            printf("[%s] ## ", game->categories);
+            printf("[%s] ## ", game->genres);
+            printf("[%s] ##\n", game->tags);
+            return;
+        }
+    }
+    printf ("nao encontrado\n");
+    fclose(arquivo);
 }
 
 int main(){
-    games jogos[1];
+    games jogos;
 
-    if(fgets(jogos[0].date, sizeof(jogos[0].date), stdin)=="NULL"){
-        return -1;
+    char entrada [20];
+    int idBuscado;
+    while (fgets(entrada, sizeof(entrada), stdin) != NULL && strncmp(entrada, "FIM", 3) != 0) {
+        idBuscado = atoi(entrada);
+        lerCsv(&jogos, idBuscado);
     }
-
-    for (int i=0; i < sizeof(jogos[0].date); i++){
-        if (jogos[0].date[i] == '\n'){
-            jogos[0].date[i] = '\0';
-        }
-    }
-
-    printf ("antes: %s\n", jogos[0].date);
-    formateDate(0,jogos);
-    printf ("depois: %s", jogos[0].date);
-
 
     return 0;
 }
