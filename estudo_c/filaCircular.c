@@ -9,35 +9,36 @@ void start(){
 }
 
 void inserir (int x){
-    if ((ultimo + 1) % MAXTAM == primeiro) {
+    if (((ultimo + 1) % MAXTAM) == primeiro) {
         printf ("Fila cheia\n");
-        exit (1);
+        return;
     }
     array[ultimo] = x;
     ultimo = (ultimo + 1) % MAXTAM;
+    printf ("inserido: '%d'\n",x);
 }
 
-int remover(){
+void remover(){
     if (primeiro == ultimo){
         printf ("Fila vazia\n");
-        exit (1);
+        return;
     }
     int resp = array[primeiro];
     primeiro = (primeiro + 1) % MAXTAM;
-    return resp;
+    printf ("removido: '%d'\n",resp);
 }
 
 void mostrar (){
     int i = primeiro;
     printf("[");
     while (i!=ultimo){
-        printf(array[i] + "");
+        printf("%d ", array[i]);
         i = ((i+1) % MAXTAM);
     }
     printf ("]\n");
 }
 
-int main (){ // erro de loop infinito
+int main (){
     start();
     int opcao;
     while (1){
@@ -51,7 +52,7 @@ int main (){ // erro de loop infinito
                 scanf("%d",&x);
                 inserir(x);
                 break;
-            case 2: // esta retornando resp e precisa imprimir!!!
+            case 2:
                 remover();
                 break;
             case 3:
@@ -59,6 +60,7 @@ int main (){ // erro de loop infinito
                 break;
             case 4:
                 return 0;
+                break;
             default:
                 printf ("opcao invalida\n");
                 break;

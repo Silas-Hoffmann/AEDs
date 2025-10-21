@@ -82,7 +82,7 @@ public class tp04 {
             }
 
             // Extrai o nome do arquivo da URL
-            String fileName = fileURL.substring(fileURL.lastIndexOf("/") + 1);
+            String fileName = "games.csv";
             String saveFilePath = saveDir + File.separator + fileName;
 
             // Cria streams de entrada e saída
