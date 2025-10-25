@@ -1,15 +1,11 @@
-# Arquivos objeto
 *.o
 *.obj
-
-# Executáveis
 *.exe
 *.app
-
-# Debug
 *.pdb
 *.ilk
 *.idb
-
-# Pastas extras
+.iml
+out/
 .vscode/
+.idea/
