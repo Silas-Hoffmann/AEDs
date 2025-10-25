@@ -1,6 +1,5 @@
 import java.util.*;
 import java.io.*;
-import java.net.*;
 
 public class q01 {
     static int[] id = new int[3000];
@@ -17,8 +16,99 @@ public class q01 {
     static String[][] categories = new String[3000][];
     static String[][] genres = new String[3000][];
     static String[][] tags = new String[3000][];
-    static String filePath = "tps/tp4/tmp/games.csv";
+    static String filePath = "tps/tp5/Q01/tmp/games.csv";
+    static String[] arranjonames = new String[100];
+    static int arranjoindex = 0;
 
+    // arquivo de log (matricula + tempo de execucao + numero de comparacoes) -> apenas 1 linha separada por '\t'
+    public static void arquivo() {
+        String nomeArquivo = "881336.txt";
+        try (FileWriter writer = new FileWriter(nomeArquivo)) {
+            writer.write("881336");
+            System.out.println("Arquivo criado com sucesso!");
+        } catch (IOException e) {
+            System.out.println("Erro ao criar o arquivo: " + e.getMessage());
+        }
+    }
+
+    // le o CSV e formata os dados
+    public static int leituraCSV(){
+        int index=0;
+        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
+            String linha;
+            br.readLine(); // leitura do cabeçalho
+
+            while ((linha = br.readLine()) != null) {
+
+                // Split respeitando vírgulas dentro de aspas
+                String[] campos = linha.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
+
+                id[index] = getCampo(campos, 0).isEmpty() ? 0 : Integer.parseInt(getCampo(campos, 0));
+                name[index] = getCampo(campos, 1);
+                date[index] = getCampo(campos, 2);
+                formateDate(index);
+                owners[index] = getCampo(campos, 3).isEmpty() ? 0 : Integer.parseInt(getCampo(campos, 3));
+
+                // Tratamento do preço
+                String precoStr = getCampo(campos, 4);
+                if (precoStr.equalsIgnoreCase("Free to Play") || precoStr.isEmpty()) {
+                    price[index] = 0f;
+                } else {
+                    price[index] = Float.parseFloat(precoStr);
+                }
+
+                String langs = getCampo(campos, 5);
+                langs = langs.replaceAll("\\[|\\]|'", "").trim();
+                languages[index] = langs.isEmpty() ? new String[0] : langs.split(",\\s*");
+
+                String metaStr = getCampo(campos, 6);
+                if (metaStr.equalsIgnoreCase("tbd") || metaStr.equalsIgnoreCase("0") || metaStr.isEmpty()) {
+                    metacritic[index] = "0.0";
+                } else {
+                    metacritic[index] = String.valueOf(Integer.parseInt(metaStr)); // string sem casas decimais
+                }
+
+                String userScoreStr = getCampo(campos, 7);
+                if (userScoreStr.equalsIgnoreCase("tbd") || userScoreStr.equalsIgnoreCase("0") || userScoreStr.isEmpty()) {
+                    userScore[index] = "0.0";
+                } else {
+                    userScore[index] = String.valueOf(Integer.parseInt(userScoreStr)); // string sem casas decimais
+                }
+
+                achievements[index] = getCampo(campos, 8).isEmpty() ? 0 : Integer.parseInt(getCampo(campos, 8));
+
+                String publ = getCampo(campos, 9); // pega o campo raw
+                publ = publ.replaceAll("^\"|\"$", ""); // remove aspas
+                publ = publ.replaceAll(",\\s*", ", "); // virgula + espaço
+                publishers[index] = publ;
+
+                String devs = getCampo(campos, 10); // pega o campo raw
+                devs = devs.replaceAll("^\"|\"$", ""); // remove aspas
+                devs = devs.replaceAll(",\\s*", ", "); // virgula + espaço
+                developers[index] = devs;
+
+                String cats = getCampo(campos, 11);
+                categories[index] = cats.isEmpty() ? new String[0] : cats.split(",");
+
+                String gens = getCampo(campos, 12);
+                genres[index] = gens.isEmpty() ? new String[0] : gens.split(",");
+
+                String tgs = getCampo(campos, 13);
+                tags[index] = tgs.isEmpty() ? new String[0] : tgs.split(",");
+
+                index++;
+            }
+
+            // Ordena pelo ID
+            QuickSort(0, index - 1);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return index;
+    }
+
+    // formata a data
     public static void formateDate(int index){
         if (index < 0 || index >= date.length) {
             System.out.println("Index invalido.");
@@ -73,6 +163,7 @@ public class q01 {
         date[index] = String.format("%02d/%02d/%04d", dia, Integer.parseInt(mes), ano);
     }
 
+    // ordena os dados do csv
     public static void QuickSort(int esquerda, int direita) {
         int i = esquerda, j = direita;
         int pivo = id[(esquerda + direita) / 2];
@@ -144,6 +235,7 @@ public class q01 {
         }
     }
 
+    //pesquisa o id nos dados do csv
     public static void pesquisaBinaria(int valor, int index) {
         boolean resposta = false;
         int esquerda = 0, direita = index - 1, meio=0;
@@ -158,17 +250,13 @@ public class q01 {
                 direita = meio - 1;
             }
         }
-        if (!resposta) {
-            System.out.println("Valor " + valor + " nao encontrado.");
-        } else {
-            System.out.println("=> " + id[meio] + " ## " + name[meio] + " ## " + date[meio] + " ## " + owners[meio] + " ## "
-                                + price[meio] + " ## " + Arrays.toString(languages[meio]) + " ## " + metacritic[meio] + " ## "
-                                + userScore[meio] + " ## " + achievements[meio] + " ## [" + publishers[meio] + "] ## ["
-                                + developers[meio] + "] ## " + Arrays.toString(categories[meio]) + " ## "
-                                + Arrays.toString(genres[meio]) + " ## " + Arrays.toString(tags[meio]) + " ##");
+        if (resposta) {
+            arranjonames[arranjoindex] = name[meio];
+            arranjoindex++;
         }
     }
 
+    // corrige separacoes no csv (apenas para formatacao de dados)
     static String getCampo(String[] campos, int i) {
         if (i < campos.length) {
             return campos[i].trim().replaceAll("^\"|\"$", ""); // remove aspas extras
@@ -177,91 +265,42 @@ public class q01 {
     }
 
     public static void main(String args[]) {
-
         Scanner sc = new Scanner(System.in);
-        int index = 0;
+        int index = leituraCSV(); // quantidade de jogos lidos
+        int arranjoID;
+        String input;
 
-        // Leitura do arquivo CSV
-        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
-            String linha;
-            br.readLine(); // leitura do cabeçalho
+        // arquivo de log
+        arquivo();
 
-            while ((linha = br.readLine()) != null) {
-                // Split respeitando vírgulas dentro de aspas
-                String[] campos = linha.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
-
-                id[index] = getCampo(campos, 0).isEmpty() ? 0 : Integer.parseInt(getCampo(campos, 0));
-                name[index] = getCampo(campos, 1);
-                date[index] = getCampo(campos, 2);
-                formateDate(index);
-                owners[index] = getCampo(campos, 3).isEmpty() ? 0 : Integer.parseInt(getCampo(campos, 3));
-
-                // Tratamento do preço
-                String precoStr = getCampo(campos, 4);
-                if (precoStr.equalsIgnoreCase("Free to Play") || precoStr.isEmpty()) {
-                    price[index] = 0f;
-                } else {
-                    price[index] = Float.parseFloat(precoStr);
-                }
-
-                String langs = getCampo(campos, 5);
-                langs = langs.replaceAll("\\[|\\]|'", "").trim();
-                languages[index] = langs.isEmpty() ? new String[0] : langs.split(",\\s*");
-
-                String metaStr = getCampo(campos, 6);
-                if (metaStr.equalsIgnoreCase("tbd") || metaStr.equalsIgnoreCase("0") || metaStr.isEmpty()) {
-                    metacritic[index] = "0.0";
-                } else {
-                    metacritic[index] = String.valueOf(Integer.parseInt(metaStr)); // string sem casas decimais
-                }
-
-                String userScoreStr = getCampo(campos, 7);
-                if (userScoreStr.equalsIgnoreCase("tbd") || userScoreStr.equalsIgnoreCase("0") || userScoreStr.isEmpty()) {
-                    userScore[index] = "0.0";
-                } else {
-                    userScore[index] = String.valueOf(Integer.parseInt(userScoreStr)); // string sem casas decimais
-                }
-
-                achievements[index] = getCampo(campos, 8).isEmpty() ? 0 : Integer.parseInt(getCampo(campos, 8));
-
-                String publ = getCampo(campos, 9); // pega o campo raw
-                publ = publ.replaceAll("^\"|\"$", ""); // remove aspas
-                publ = publ.replaceAll(",\\s*", ", "); // virgula + espaço
-                publishers[index] = publ;
-
-                String devs = getCampo(campos, 10); // pega o campo raw
-                devs = devs.replaceAll("^\"|\"$", ""); // remove aspas
-                devs = devs.replaceAll(",\\s*", ", "); // virgula + espaço
-                developers[index] = devs;
-
-                String cats = getCampo(campos, 11);
-                categories[index] = cats.isEmpty() ? new String[0] : cats.split(",");
-
-                String gens = getCampo(campos, 12);
-                genres[index] = gens.isEmpty() ? new String[0] : gens.split(",");
-
-                String tgs = getCampo(campos, 13);
-                tags[index] = tgs.isEmpty() ? new String[0] : tgs.split(",");
-
-                index++;
+        // leitura dos IDs do arranjo principal
+        while (true) {
+            System.out.print("n: ");
+            input = sc.nextLine();
+            try {
+                arranjoID = Integer.parseInt(input);
+            } catch (NumberFormatException e){
+                break;
             }
-
-            // Ordena pelo ID
-            QuickSort(0, index - 1);
-
-        } catch (IOException e) {
-            e.printStackTrace();
+            pesquisaBinaria(arranjoID, index);
         }
 
         while (true) {
-            String input = sc.nextLine();
             if (input.equals("FIM")) {
                 break;
             }
-            int gameid = Integer.parseInt(input);
-            // processo de busca
-            pesquisaBinaria(gameid, index);
+            for (int i=0; i<arranjoindex; i++) {
+                if (arranjonames[i].equals(input)) {
+                    System.out.println("SIM");
+                    break;
+                } else if (i == arranjoindex - 1) {
+                    System.out.println("NAO");
+                }
+            }
+            System.out.print("s: ");
+            input = sc.nextLine();
         }
+        
         sc.close();
     }
 }
