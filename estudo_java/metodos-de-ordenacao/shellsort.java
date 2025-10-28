@@ -1,4 +1,4 @@
-public class sellsort {
+public class shellsort {
     static int array[] = new int[] {12, 4, 8, 2, 14, 17, 6, 18, 10, 16, 15, 5, 13, 9, 1, 11, 7, 3};
     static int n = array.length;
 
@@ -28,7 +28,7 @@ public class sellsort {
         }
     }
 
-    public static void shellsort(){
+    public static void shellSort(){
         int cont = 1;
         int h = 1;
         do {
@@ -55,7 +55,7 @@ public class sellsort {
         }
         System.out.print("]\n");
 
-        shellsort(); // ordenacao
+        shellSort(); // ordenacao
 
         System.out.print("apos:   [");
         for (int i=0; i<n; i++){
