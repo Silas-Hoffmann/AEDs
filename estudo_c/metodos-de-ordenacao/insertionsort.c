@@ -4,7 +4,7 @@ void insertionSort(int arranjo[], int tam){
     for (int i=1; i<tam; i++){
         int tmp = arranjo[i];
         int j = i-1;
-        while ((j>=0) && (arranjo[j]>tmp)){
+        while ((j>=0) && (arranjo[j]>tmp)){ // quando o primeiro for falsa, não executa o segundo
             arranjo[j+1] = arranjo[j];
             j--;
         }
