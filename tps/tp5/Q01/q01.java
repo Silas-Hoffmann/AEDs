@@ -22,7 +22,7 @@ public class q01 {
 
     // arquivo de log (matricula + tempo de execucao + numero de comparacoes) -> apenas 1 linha separada por '\t'
     public static void arquivo() {
-        String nomeArquivo = "881336.txt";
+        String nomeArquivo = "tps/tp5/Q01/881336.txt";
         try (FileWriter writer = new FileWriter(nomeArquivo)) {
             writer.write("881336");
             System.out.println("Arquivo criado com sucesso!");
