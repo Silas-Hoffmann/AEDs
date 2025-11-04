@@ -16,13 +16,48 @@ public class q01 {
     static String[][] categories = new String[3000][];
     static String[][] genres = new String[3000][];
     static String[][] tags = new String[3000][];
-    static String filePath = "games.csv";
-    static String[] arranjonames = new String[100];
+    static String filePath = "tmp/games.csv";
+    static int[] arranjoids = new int[200];
     static int arranjoindex = 0;
 
+    public static void inserir(int valor, int posicao) {
+        for (int i = arranjoindex; i > posicao; i--) {
+            arranjoids[i] = arranjoids[i - 1];
+        }
+        arranjoids[posicao] = valor;
+        arranjoindex++;
+    }
+
+    public static void inserirInicio(int valor) {
+        for (int i = arranjoindex; i > 0; i--) {
+            arranjoids[i] = arranjoids[i - 1];
+        }
+        arranjoids[0] = valor;
+        arranjoindex++;
+    }
+
+    public static void inserirFim(int valor) {
+        arranjoids[arranjoindex] = valor;
+        arranjoindex++;
+    }
+
+    public static void remover(int posicao) {
+        for (int i = posicao; i < arranjoindex; i++) {
+            arranjoids[i] = arranjoids[i + 1];
+        }
+        arranjoindex--;
+    }
+
+    public static void removerInicio() {
+        for (int i = 0; i < arranjoindex; i++) {
+            arranjoids[i] = arranjoids[i + 1];
+        }
+        arranjoindex--;
+    }
+
     // le o CSV e formata os dados
-    public static int leituraCSV(){
-        int index=0;
+    public static int leituraCSV() {
+        int index = 0;
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
             String linha;
             br.readLine(); // leitura do cabeçalho
@@ -58,7 +93,8 @@ public class q01 {
                 }
 
                 String userScoreStr = getCampo(campos, 7);
-                if (userScoreStr.equalsIgnoreCase("tbd") || userScoreStr.equalsIgnoreCase("0") || userScoreStr.isEmpty()) {
+                if (userScoreStr.equalsIgnoreCase("tbd") || userScoreStr.equalsIgnoreCase("0")
+                        || userScoreStr.isEmpty()) {
                     userScore[index] = "0.0";
                 } else {
                     userScore[index] = String.valueOf(Integer.parseInt(userScoreStr)); // string sem casas decimais
@@ -98,7 +134,7 @@ public class q01 {
     }
 
     // formata a data
-    public static void formateDate(int index){
+    public static void formateDate(int index) {
         if (index < 0 || index >= date.length) {
             System.out.println("Index invalido.");
             return;
@@ -119,7 +155,7 @@ public class q01 {
         String mes = "";
         int dia;
 
-        mes = switch(parts[0]) {
+        mes = switch (parts[0]) {
             case "Jan" -> "01";
             case "Feb" -> "02";
             case "Mar" -> "03";
@@ -224,10 +260,10 @@ public class q01 {
         }
     }
 
-    //pesquisa o id nos dados do csv
-    public static void pesquisaBinaria(int valor, int index) {
+    // pesquisa o id nos dados do csv
+    public static void pesquisaBinaria(int valor, int index, char tipo) {
         boolean resposta = false;
-        int esquerda = 0, direita = index - 1, meio=0;
+        int esquerda = 0, direita = index - 1, meio = 0;
         while (esquerda <= direita) {
             meio = (esquerda + direita) / 2;
             if (id[meio] == valor) { // Operacao relevante
@@ -240,8 +276,18 @@ public class q01 {
             }
         }
         if (resposta) {
-            arranjonames[arranjoindex] = name[meio];
-            arranjoindex++;
+            if (tipo == 'F') {
+                System.out.print(id[meio] + " ## " + name[meio] + " ## " + date[meio] + " ## " + owners[meio] + " ## " +
+                        String.format("%.2f", price[meio]) + " ## " + Arrays.toString(languages[meio]) + " ## " +
+                        metacritic[meio] + " ## " + userScore[meio] + " ## " + achievements[meio] + " ## [" +
+                        publishers[meio] + "] ## [" + developers[meio] + "] ## " + Arrays.toString(categories[meio])
+                        + " ## " +
+                        Arrays.toString(genres[meio]) + " ## " + Arrays.toString(tags[meio]) + " ##\n");
+            } else if (tipo == 'R') {
+                System.out.println("(R) " + name[meio]);
+            }
+        } else {
+            System.out.println("Nao encontrado");
         }
     }
 
@@ -253,44 +299,57 @@ public class q01 {
         return ""; // default se não existir
     }
 
-    public static void main (String args[]){
+    public static void main(String args[]) {
         Scanner sc = new Scanner(System.in);
         int index = leituraCSV(); // quantidade de jogos lidos
-        int arranjoID;
         String input;
 
         // leitura dos IDs do arranjo principal
         while (!(input = sc.nextLine()).equalsIgnoreCase("FIM")) {
             try {
-                arranjoID = Integer.parseInt(input);
-            } catch (NumberFormatException e){
+                arranjoids[arranjoindex] = Integer.parseInt(input);
+                arranjoindex++;
+            } catch (NumberFormatException e) {
                 break;
             }
-            pesquisaBinaria(arranjoID, index);
         }
         int quantidade = sc.nextInt();
-        for (int j = 0; j < quantidade; j++){
-            char acao[] = new char[];
-            for (int i=0;i<3;i++) {
-                acao[i] = sc.next().charAt(0);
-            }
-            if (acao[0]=='I'){
-                if (acao[1]=='I'){ // inserir no inicio
-
-                } else if (acao[1]=='*'){ // inserir
-
-                } else if (acao[1]=='F'){ // inserir no final
-
+        int valor;
+        for (int j = 0; j < quantidade; j++) {
+            char acao[] = new char[2];
+            String comando = sc.next();
+            acao[0] = comando.charAt(0);
+            acao[1] = comando.length() > 1 ? comando.charAt(1) : ' ';
+            if (acao[0] == 'I') {
+                if (acao[1] == 'I') { // inserir no inicio
+                    valor = sc.nextInt();
+                    inserirInicio(valor);
+                } else if (acao[1] == '*') { // inserir
+                    int posicao = sc.nextInt();
+                    valor = sc.nextInt();
+                    inserir(valor, posicao);
+                } else if (acao[1] == 'F') { // inserir no final
+                    valor = sc.nextInt();
+                    inserirFim(valor);
                 }
-            } else if (acao[0]=='R'){
-                if (acao[1]=='I'){ // remover no inicio
-
-                } else if (acao[1]=='*'){ // remover
-
-                } else if (acao[1]=='F'){ // remover no final
-
+            } else if (acao[0] == 'R') {
+                if (acao[1] == 'I') { // remover no inicio
+                    pesquisaBinaria(arranjoids[0], index, 'R');
+                    removerInicio();
+                } else if (acao[1] == '*') { // remover
+                    int posicao = sc.nextInt();
+                    pesquisaBinaria(arranjoids[posicao], index, 'R');
+                    remover(posicao);
+                } else if (acao[1] == 'F') { // remover no final
+                    arranjoindex--;
+                    pesquisaBinaria(arranjoids[arranjoindex], index, 'R');
                 }
             }
+        }
+
+        for (int i = 0; i < arranjoindex; i++) {
+            System.out.print("[" + i + "] => ");
+            pesquisaBinaria(arranjoids[i], index, 'F');
         }
         sc.close();
     }
