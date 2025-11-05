@@ -1,0 +1,1 @@
+Esta atividade não foi feita ou entregue, então requisitei uma versão do GPT como base para estudo próprio. Farei a minha versão posteriormente.
