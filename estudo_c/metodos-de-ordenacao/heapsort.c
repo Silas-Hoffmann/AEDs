@@ -23,10 +23,8 @@ int getMaiorFilho(int arranjo[], int tam, int i){
 }
 // --------------------------------------
 
-// funcao que adiciona um elemento ao heap
-// se for feito um loop de construcao, ele organizara o heap inteiro
-void construir(int arranjo[], int n){
-    int tmp;
+// funcao que organiza o heap
+void construir(int arranjo[], int n){;
     int i=n;
     for (i; i>=1 && arranjo[i] > arranjo[(i-1)/2]; i=(i-1)/2){
         swap(&arranjo[i], &arranjo[(i-1)/2]);
@@ -100,8 +98,8 @@ int main (){
             printf("digite o no: ");
             scanf("%d",&no);
             arranjo[n] = no;
-            construir(arranjo, n);
             n++;
+            construir(arranjo, n);
         } else if (opcao == 4){
             printf ("arranjo: ");
             for (int i=0; i<n; i++){
