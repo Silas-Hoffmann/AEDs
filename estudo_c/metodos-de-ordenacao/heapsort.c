@@ -24,10 +24,10 @@ int getMaiorFilho(int arranjo[], int tam, int i){
 // --------------------------------------
 
 // funcao que organiza o heap
-void construir(int arranjo[], int n){;
-    int i=n;
-    for (i; i>=1 && arranjo[i] > arranjo[(i-1)/2]; i=(i-1)/2){
+void construir(int arranjo[], int i){
+    while (i >= 1 && arranjo[i] > arranjo[(i-1)/2]){
         swap(&arranjo[i], &arranjo[(i-1)/2]);
+        i = (i-1)/2;
     }
 }
 
@@ -97,9 +97,15 @@ int main (){
             int no;
             printf("digite o no: ");
             scanf("%d",&no);
-            arranjo[n] = no;
+
+            if (n >= 11) {      // limite do array
+                printf("erro: heap cheio!\n");
+                continue;
+            }
+
+            arranjo[n] = no;    // insere no final
+            construir(arranjo, n); // sobe o elemento (posição n)
             n++;
-            construir(arranjo, n);
         } else if (opcao == 4){
             printf ("arranjo: ");
             for (int i=0; i<n; i++){
