@@ -1,5 +1,9 @@
-// neste exemplo, cada delula aponta para o proximo
+/* neste caso, cada celula aponta para a proxima
 
+Comportamento:
+    - inserir: Topo
+    - remover: Topo
+*/
 class Celula { // estrutura de uma celula
     public int elemento;
     public Celula prox;
