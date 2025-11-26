@@ -1,5 +1,9 @@
-// nesse caso, cada celula aponta para a proxima
+/* nesse caso, cada celula aponta para a proxima
 
+Comportamento:
+    - inserir: final
+    - remover: inicio
+*/
 class Celula {
     public int elemento;
     public Celula prox;
@@ -18,7 +22,7 @@ public class filaEncadeada {
         primeiro = new Celula();
         ultimo = primeiro;
     }
-    
+
     public void inserir(int x){
         ultimo.prox = new Celula(x); // cria uma nova celula
         ultimo = ultimo.prox; // nova celula se torna a ultima
