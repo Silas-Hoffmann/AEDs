@@ -6,7 +6,6 @@
     - soma os valores
     - soma os valores (RECURSIVA)
 */
-package atividades.pilha_encadeada_exercicios;
 
 class Celula {
     public int elemento;

@@ -1,5 +1,3 @@
-package atividades.fila_encadeada_exercicios;
-
 /* objetivos: 
     - retorna maior elemento
     - retorna o terceiro elemento
