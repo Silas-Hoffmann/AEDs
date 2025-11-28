@@ -1,8 +1,8 @@
 /* neste caso, cada celula aponta para a proxima
 
 Comportamento:
-    - inserir: Topo
-    - remover: Topo
+    - inserir: Topo / fim
+    - remover: Topo / fim
 */
 class Celula { // estrutura de uma celula
     public int elemento;

@@ -3,8 +3,9 @@
     - retorna maior elemento
     - retorna maior elemento (RECURSIVO)
     - exibir na ordem que foram inseridos (RECURSIVO)
+    - soma os valores
+    - soma os valores (RECURSIVA)
 */
-package atividades.pilha_encadeada_exercicios;
 
 class Celula {
     public int elemento;
@@ -18,14 +19,14 @@ class Celula {
     }
 }
 
-public class mostrar_elementos {
+public class exercicios_pilha {
     private Celula topo;
-    public mostrar_elementos(){ // construtor
+    public exercicios_pilha(){ // construtor
         topo = null;
     }
 
     // --------------------------------------------
-    // ------------ funcao auxiliar ------------
+    // -------------- funcao auxiliar -------------
     public void inserir(int x){
         Celula tmp = new Celula(x);
         tmp.prox = topo;
@@ -70,6 +71,21 @@ public class mostrar_elementos {
         }
     }
 
+    public int somaSimples(){
+        int soma=0;
+        for (Celula i = topo; i!= null; i=i.prox){
+            soma += i.elemento;
+        }
+        return soma;
+    }
+
+    public int somaRecursiva(Celula i){
+        if (i == null){
+            return 0;
+        }
+        return i.elemento + somaRecursiva(i.prox);
+    }
+
     public void main (String[] args){
         inserir(4);
         inserir(7);
@@ -88,5 +104,11 @@ public class mostrar_elementos {
         System.out.print("ordem de inclusao (RECURSIVO): [ ");
         mostrarInversoRecursivo(topo);
         System.out.print("] -> inverso\n");
+
+        int somasimples = somaSimples();
+        System.out.println("soma dos elementos: " + somasimples);
+
+        int somarecursiva = somaRecursiva(topo);
+        System.out.println("soma recursiva: " + somarecursiva);
     }
 }

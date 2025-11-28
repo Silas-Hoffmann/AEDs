@@ -1,5 +1,9 @@
-// nesse caso, cada celula aponta para a proxima
+/* nesse caso, cada celula aponta para a proxima
 
+Comportamento:
+    - inserir: final
+    - remover: inicio
+*/
 class Celula {
     public int elemento;
     public Celula prox;
@@ -18,7 +22,7 @@ public class filaEncadeada {
         primeiro = new Celula();
         ultimo = primeiro;
     }
-    
+
     public void inserir(int x){
         ultimo.prox = new Celula(x); // cria uma nova celula
         ultimo = ultimo.prox; // nova celula se torna a ultima
@@ -29,11 +33,11 @@ public class filaEncadeada {
             throw new Exception("Erro!");
         }
         Celula tmp = primeiro; // tmp = primeiro
+        int elemento = primeiro.elemento; // salva o elemento a ser removido
         primeiro = primeiro.prox; // primeiro = segundo
-        int elemento = primeiro.elemento; // salva o novo elemento cabeça
         tmp.prox = null; // remove o primeiro
         tmp = null; // remove o primeiro
-        return elemento; // retorna o elemento cabeça
+        return elemento; // retorna o elemento removido
     }
 
     public void mostrar(){
@@ -49,6 +53,6 @@ public class filaEncadeada {
         inserir(7);
         inserir(5);
         inserir(9);
-        mostrar(); // comeca com "0" devido ao elemento inicial da estrutura
+        mostrar(); // comeca com "0" devido ao sentinela inicial da estrutura
     }
 }
