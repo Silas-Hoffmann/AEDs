@@ -6,7 +6,7 @@ typedef struct Celula {
     struct Celula *prox;
 } Celula;
 
-typedef struct FilaEncadeada{
+typedef struct FilaEncadeada {
     Celula *primeiro;
     Celula *ultimo;
 } FilaEncadeada;
@@ -33,7 +33,6 @@ int remover(FilaEncadeada *fila) {
         printf("Erro: Fila Vazia!\n");
         exit(1); // similar ao throw Exception
     }
-
     Celula *tmp = fila->primeiro;
     fila->primeiro = fila->primeiro->prox;
     int elemento = fila->primeiro->elemento; 
