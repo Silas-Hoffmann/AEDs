@@ -16,9 +16,9 @@ class Celula {
     }
 }
 
-public class exercicios_lista {
+class estrutura {
     private Celula primeiro, ultimo;
-    public exercicios_lista(){
+    public estrutura(){
         primeiro = new Celula();
         ultimo = primeiro;
     }
@@ -131,33 +131,40 @@ public class exercicios_lista {
                     menor = j;
                 }
             }
-
             // Troca os valores (nao troca as celulas)
             int temp = i.elemento;
             i.elemento = menor.elemento;
             menor.elemento = temp;
         }
     }
+}
 
+public class exercicios_lista {
+    static estrutura lista = new estrutura();
+    
+    public static void main (String[] args){
+        lista.inserirFim(3);
+        lista.inserirFim(17);
+        lista.inserirFim(5);
+        lista.inserirFim(9);
+        lista.inserirFim(13);
+        lista.inserirFim(20);
 
-    public void main (String[] args){
-        inserirFim(3);
-        inserirFim(17);
-        inserirFim(5);
-        inserirFim(9);
-        inserirFim(13);
-        inserirFim(20);
         System.out.print("lista: ");
-        mostrar();
-        System.out.println("tamanho: " + tamanho);
-        inserirInicio(24);
-        inserirInicio(11);
-        inserirInicio(28);
+        lista.mostrar();
+        System.out.println("tamanho: " + lista.tamanho);
+
+        lista.inserirInicio(24);
+        lista.inserirInicio(11);
+        lista.inserirInicio(28);
+
         System.out.print("lista: ");
-        mostrar();
-        System.out.println("tamanho: " + tamanho);
-        ordenar();
+        lista.mostrar();
+        System.out.println("tamanho: " + lista.tamanho);
+
+        lista.ordenar();
         System.out.print("Ordenado: ");
-        mostrar();
+        lista.mostrar();
     }
 }
+
