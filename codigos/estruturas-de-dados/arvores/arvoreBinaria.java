@@ -21,7 +21,7 @@ class ArvoreEstrutura {
         raiz = inserir(x, raiz);
     }
 
-    No inserir (int x, No i)throws Exception {
+    No inserir (int x, No i)throws Exception { // insercao com retorno de referencia
         if (i==null){
             i = new No(x);
         } else if (x<i.elemento){
@@ -34,8 +34,32 @@ class ArvoreEstrutura {
         return i;
     }
 
-    void inserrirPai(int x){
-        
+    void inserirPai(int x)throws Exception { // insercao com passagem de pai
+        if (raiz==null){
+            raiz = new No(x);
+        } else if (x<raiz.elemento){
+            inserirPai(x, raiz.esq, raiz);
+        } else if (x>raiz.elemento){
+            inserirPai(x, raiz.dir, raiz);
+        } else {
+            throw new Exception("Erro!");
+        }
+    }
+
+    void inserirPai(int x, No i, No pai)throws Exception {
+        if (i==null){
+            if (x<pai.elemento){
+                pai.esq = new No(x);
+            }else {
+                pai.dir = new No(x);
+            }
+        } else if (x<i.elemento){
+            inserirPai(x, i.esq, i);
+        } else if (x>i.elemento){
+            inserirPai(x, i.dir, i);
+        } else {
+            throw new Exception("Erro!");
+        }
     }
 
     boolean pesquisar(int x){
