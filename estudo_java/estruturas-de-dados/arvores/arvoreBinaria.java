@@ -17,8 +17,21 @@ class ArvoreEstrutura {
         raiz = null;
     }
 
-    void inserir(int x){
+    void inserir(int x)throws Exception {
+        raiz = inserir(x, raiz);
+    }
 
+    No inserir (int x, No i)throws Exception {
+        if (i==null){
+            i = new No(x);
+        } else if (x<i.elemento){
+            i.esq = inserir(x, i.esq);
+        } else if (x>i.elemento){
+            i.dir = inserir(x, i.dir);
+        } else {
+            throw new Exception("Erro!");
+        }
+        return i;
     }
 
     void inserrirPai(int x){
@@ -26,7 +39,11 @@ class ArvoreEstrutura {
     }
 
     boolean pesquisar(int x){
-        
+
+
+
+
+        return false; // retira depois
     }
 
     void caminharCentral(){
