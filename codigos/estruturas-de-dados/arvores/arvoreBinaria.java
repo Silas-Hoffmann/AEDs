@@ -1,3 +1,11 @@
+/*
+    Na arvore, para fazer o andamento nos Nos, e comum utilizar de recursao, pois o retorno ao No pai so e possivel pelo retorno em uma recursao, devido a auxencia de um elemento "No pai;" na estrutura de cada No.
+
+    Observe que cada acao possui 2 metodos:
+        - Chamada da recursao ou preparacao da recursao
+        - Recursao do andamento
+*/
+
 class No {
     int elemento;
     No esq;
@@ -17,10 +25,9 @@ class ArvoreEstrutura {
         raiz = null;
     }
 
-    void inserir(int x)throws Exception {
+    void inserir(int x)throws Exception { // chamada inicial da recursao
         raiz = inserir(x, raiz);
     }
-
     No inserir (int x, No i)throws Exception { // insercao com retorno de referencia
         if (i==null){
             i = new No(x);
@@ -45,7 +52,6 @@ class ArvoreEstrutura {
             throw new Exception("Erro!");
         }
     }
-
     void inserirPai(int x, No i, No pai)throws Exception {
         if (i==null){
             if (x<pai.elemento){
@@ -63,23 +69,44 @@ class ArvoreEstrutura {
     }
 
     boolean pesquisar(int x){
-
-
-
-
-        return false; // retira depois
+        return pesquisar (x, raiz); // chamada inicial da recursao
+    }
+    boolean pesquisar(int x, No i){
+        boolean resp;
+        if (i==null){ // se raiz for vazia, retornar false
+            resp=false;
+        } else if (x==i.elemento){ // igual a raiz, retornar true
+            resp=true;
+        } else if (x<i.elemento){ // menor que a raiz, procurar na esquerda
+            resp=pesquisar(x, i.esq);
+        } else {
+            resp=pesquisar(x, i.dir); // maior que a raiz, procurar na direita
+        }
+        return resp;
     }
 
-    void caminharCentral(){
-        
+    void caminharCentral(No i){
+        if (i!=null){
+            caminharCentral(i.esq);
+            System.out.print(i.elemento + " ");
+            caminharCentral(i.dir);
+        }
     }
 
-    void caminharPre(){
-        
+    void caminharPre(No i){
+        if (i!=null){
+            System.out.print(i.elemento + " ");
+            caminharPre(i.esq);
+            caminharPre(i.dir);
+        }
     }
 
-    void caminharPos(){
-        
+    void caminharPos(No i){
+        if (i!=null){
+            caminharPos(i.esq);
+            caminharPos(i.dir);
+            System.out.print(i.elemento + " ");
+        }
     }
 
     void remover(int x){
