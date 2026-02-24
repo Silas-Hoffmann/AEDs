@@ -1,6 +1,6 @@
 import java.util.*;
 
-public class heapSort {
+public class heapsort {
     static int[] arranjo = new int[] {9, 8, 3, 7, 6, 1, 2, 5, 4, 0, 31};
     static int tam = 11;
 
