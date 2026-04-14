@@ -1,11 +1,11 @@
-import java.util.Scanner;
+import java.util.*;
 
 public class tp01q11 {
-    static void inverte (char [] linha){
+    public static void inverte (char [] linha){
         inverteRec(linha, 0, linha.length - 1);
     }
 
-    static void inverteRec(char[] linha, int inicio, int fim) {
+    public static void inverteRec(char[] linha, int inicio, int fim) {
         if (inicio >= fim) {
             return;
         }
@@ -17,11 +17,14 @@ public class tp01q11 {
         inverteRec(linha, inicio + 1, fim - 1);
     }
 
-    static void main (String[] args){
-        char [] linha = new char[500];
+    public static void main (String[] args){
         Scanner sc = new Scanner(System.in);
         while (sc.hasNextLine()){
-            linha = sc.nextLine().toCharArray();
+            String entrada = sc.nextLine();
+            if (entrada.equals("FIM")){
+                break;
+            }
+            char[] linha = entrada.toCharArray();
             inverte(linha);
             System.out.println(new String(linha));
         }

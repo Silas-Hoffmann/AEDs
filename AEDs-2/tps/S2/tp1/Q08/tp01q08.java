@@ -2,9 +2,9 @@ import java.util.*;
 
 public class tp01q08 {
 
-    static boolean SenhaValida(char[] senha){
+    public static boolean SenhaValida(char[] senha){
         int caracteres = 0, maiuscula=0, minuscula=0, numero=0, especial=0;
-        for (int i=0; senha[i]!='\0'; i++){
+        for (int i = 0; i < senha.length; i++) {
             caracteres+=1;
             if (senha[i]>=48 && senha[i]<=57){
                 numero+=1;
@@ -23,11 +23,14 @@ public class tp01q08 {
         }
     }
 
-    static void main (String[] args){
+    public static void main (String[] args){
         Scanner sc = new Scanner(System.in);
         while (sc.hasNextLine()){
-            char [] senha = new char[500];
-            senha = sc.nextLine().toCharArray();
+            String entrada = sc.nextLine();
+            if (entrada.equals("FIM")) {
+                break;
+            }
+            char [] senha = entrada.toCharArray();
             if (SenhaValida(senha)){
                 System.out.println("SIM");
             } else {

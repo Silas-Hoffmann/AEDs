@@ -9,7 +9,7 @@ int somaDigitos (int numero){
 
 int main (){
     int numero, soma=0;    
-    while (scanf("%d",&numero)){
+    while (scanf("%d",&numero) == 1){
         soma = somaDigitos(numero);
         printf ("%d\n",soma);
     }
