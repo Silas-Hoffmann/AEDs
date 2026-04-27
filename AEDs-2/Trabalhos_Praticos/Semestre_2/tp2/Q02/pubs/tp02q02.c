@@ -1,1 +1,0 @@
-// questao anterior, em C
