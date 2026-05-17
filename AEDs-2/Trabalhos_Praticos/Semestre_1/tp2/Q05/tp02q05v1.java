@@ -1,4 +1,3 @@
-package tps.tp2.Q05;
 import java.util.*;
 
 /* 

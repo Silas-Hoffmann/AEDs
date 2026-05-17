@@ -1,4 +1,3 @@
-package tps.tp2.Q03;
 import java.util.*;
 
 public class tp02q03 {
