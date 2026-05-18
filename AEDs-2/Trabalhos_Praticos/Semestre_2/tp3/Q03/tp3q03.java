@@ -1,7 +1,6 @@
 import java.util.*;
 import java.io.*;
 
-// Reusa as mesmas classes e leituras de tp3q01
 class ColecaoRestaurantesQ3 {
 	private RestauranteQ3[] restaurantes;
 	private int tamanho;
@@ -114,6 +113,10 @@ class RestauranteQ3 {
 		return nome;
 	}
 
+	public double getAvaliacao() {
+		return avaliacao;
+	}
+
 	public static RestauranteQ3 parseRestaurante(String s) {
 		String[] partes = s.split(",", -1);
 		int id = Integer.parseInt(partes[0]);
@@ -191,6 +194,14 @@ class HoraQ3 {
 }
 
 public class tp3q03 {
+	private static int compararRestaurantes(RestauranteQ3 a, RestauranteQ3 b) {
+		int cmpAvaliacao = Double.compare(a.getAvaliacao(), b.getAvaliacao());
+		if (cmpAvaliacao != 0) {
+			return cmpAvaliacao;
+		}
+		return a.getNome().compareTo(b.getNome());
+	}
+
 	private static void swap(RestauranteQ3[] a, int i, int j, long[] movimentacoes) {
 		RestauranteQ3 tmp = a[i];
 		a[i] = a[j];
@@ -199,17 +210,17 @@ public class tp3q03 {
 	}
 
 	private static int partition(RestauranteQ3[] a, int left, int right, long[] comparacoes, long[] movimentacoes) {
-		String pivot = a[(left + right) / 2].getNome();
+		RestauranteQ3 pivot = a[(left + right) / 2];
 		int i = left;
 		int j = right;
 		while (i <= j) {
 			while (true) {
 				comparacoes[0]++;
-				if (a[i].getNome().compareTo(pivot) < 0) i++; else break;
+				if (compararRestaurantes(a[i], pivot) < 0) i++; else break;
 			}
 			while (true) {
 				comparacoes[0]++;
-				if (a[j].getNome().compareTo(pivot) > 0) j--; else break;
+				if (compararRestaurantes(a[j], pivot) > 0) j--; else break;
 			}
 			if (i <= j) {
 				swap(a, i, j, movimentacoes);

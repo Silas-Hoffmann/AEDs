@@ -34,7 +34,7 @@ typedef struct {
 	int tamanho;
 } ColecaoRestaurantes;
 
-static char *dupString(char *s) {
+char *dupString(char *s) {
 	size_t len = strlen(s) + 1;
 	char *copia = (char *) malloc(len);
 	if (copia != NULL) {
@@ -43,7 +43,7 @@ static char *dupString(char *s) {
 	return copia;
 }
 
-static void removerQuebraDeLinha(char *s) {
+void removerQuebraDeLinha(char *s) {
 	size_t len = strlen(s);
 	while (len > 0 && (s[len - 1] == '\n' || s[len - 1] == '\r')) {
 		s[len - 1] = '\0';
@@ -51,19 +51,19 @@ static void removerQuebraDeLinha(char *s) {
 	}
 }
 
-static Data parseData(char *s) {
+Data parseData(char *s) {
 	Data data;
 	sscanf(s, "%d-%d-%d", &data.ano, &data.mes, &data.dia);
 	return data;
 }
 
-static Hora parseHora(char *s) {
+Hora parseHora(char *s) {
 	Hora hora;
 	sscanf(s, "%d:%d", &hora.hora, &hora.minuto);
 	return hora;
 }
 
-static int contarTipos(char *s) {
+int contarTipos(char *s) {
 	int quantidade = 1;
 	for (int i = 0; s[i] != '\0'; i++) {
 		if (s[i] == ';') {
@@ -73,7 +73,7 @@ static int contarTipos(char *s) {
 	return quantidade;
 }
 
-static char **parseTiposCozinha(char *s, int *qtdTipos) {
+char **parseTiposCozinha(char *s, int *qtdTipos) {
 	char *copia = dupString(s);
 	int quantidade = contarTipos(s);
 	char **tipos = (char **) malloc(sizeof(char *) * quantidade);
@@ -97,7 +97,7 @@ static char **parseTiposCozinha(char *s, int *qtdTipos) {
 	return tipos;
 }
 
-static char *trim(char *s) {
+char *trim(char *s) {
 	while (*s && (*s == ' ' || *s == '\t')) s++;
 	char *end = s + strlen(s) - 1;
 	while (end > s && (*end == ' ' || *end == '\t' || *end == '\r' || *end == '\n')) {
@@ -107,7 +107,7 @@ static char *trim(char *s) {
 	return s;
 }
 
-static void liberarRestaurante(Restaurante *r) {
+void liberarRestaurante(Restaurante *r) {
 	if (r->nome != NULL) {
 		free(r->nome);
 	}
@@ -123,7 +123,7 @@ static void liberarRestaurante(Restaurante *r) {
 	free(r->tiposCozinha);
 }
 
-static Restaurante parseRestaurante(char *linha) {
+Restaurante parseRestaurante(char *linha) {
 	Restaurante r;
 	char *copia = dupString(linha);
 	char *token = strtok(copia, ",");
@@ -166,7 +166,7 @@ static Restaurante parseRestaurante(char *linha) {
 	return r;
 }
 
-static void lerCsv(ColecaoRestaurantes *colecao, char *path) {
+void lerCsv(ColecaoRestaurantes *colecao, char *path) {
 	FILE *arquivo = fopen(path, "r");
 	if (arquivo == NULL) {
 		return;
@@ -204,7 +204,7 @@ static void lerCsv(ColecaoRestaurantes *colecao, char *path) {
 	fclose(arquivo);
 }
 
-static ColecaoRestaurantes lerCsvAutomatico() {
+ColecaoRestaurantes lerCsvAutomatico() {
 	char *caminhos[] = {
 		"../restaurantes.csv",
 		"../../restaurantes.csv",
@@ -232,7 +232,7 @@ static ColecaoRestaurantes lerCsvAutomatico() {
 	return colecao;
 }
 
-static Restaurante *buscarPorId(ColecaoRestaurantes *colecao, int id) {
+Restaurante *buscarPorId(ColecaoRestaurantes *colecao, int id) {
 	for (int i = 0; i < colecao->tamanho; i++) {
 		if (colecao->restaurantes[i].id == id) {
 			return &colecao->restaurantes[i];
@@ -241,7 +241,7 @@ static Restaurante *buscarPorId(ColecaoRestaurantes *colecao, int id) {
 	return NULL;
 }
 
-static void formatarRestaurante(Restaurante *r) {
+void formatarRestaurante(Restaurante *r) {
 	printf("[%d ## %s ## %s ## %d ## %.1f ## [", r->id, r->nome, r->cidade, r->capacidade, r->avaliacao);
 
 	for (int i = 0; i < r->qtdTiposCozinha; i++) {
@@ -259,31 +259,100 @@ static void formatarRestaurante(Restaurante *r) {
 		   r->aberto ? "true" : "false");
 }
 
-static void ordenarInsercaoParcialPorNome(Restaurante **vet, int n, int k, long *comparacoes, long *movimentacoes) {
+
+int compararRestaurantes(Restaurante *a, Restaurante *b, long *comparacoes) {
+	(*comparacoes)++;
+	if (a->dataAbertura.ano != b->dataAbertura.ano) {
+		return a->dataAbertura.ano - b->dataAbertura.ano;
+	}
+	if (a->dataAbertura.mes != b->dataAbertura.mes) {
+		return a->dataAbertura.mes - b->dataAbertura.mes;
+	}
+	if (a->dataAbertura.dia != b->dataAbertura.dia) {
+		return a->dataAbertura.dia - b->dataAbertura.dia;
+	}
+	return strcmp(a->nome, b->nome);
+}
+
+void ordenarHeapsortParcialPorDataAbertura(Restaurante **vet, int n, int k, long *comparacoes, long *movimentacoes) {
 	int limite = k < n ? k : n;
 
-	for (int i = 1; i < limite; i++) {
-		Restaurante *chave = vet[i];
-		int j = i - 1;
+	if (limite <= 1) {
+		return;
+	}
 
-		while (j >= 0) {
-			(*comparacoes)++;
-			int cmp = strcmp(vet[j]->cidade, chave->cidade);
-			if (cmp > 0 || (cmp == 0 && vet[j]->id > chave->id)) {
-				vet[j + 1] = vet[j];
-				(*movimentacoes)++;
-				j--;
+	Restaurante **heap = (Restaurante **) malloc(sizeof(Restaurante *) * n);
+	Restaurante **resultado = (Restaurante **) malloc(sizeof(Restaurante *) * n);
+	if (heap == NULL || resultado == NULL) {
+		free(heap);
+		free(resultado);
+		return;
+	}
+
+	for (int i = 0; i < n; i++) {
+		heap[i] = vet[i];
+	}
+
+	for (int i = 1; i < n; i++) {
+		int atual = i;
+		while (atual > 0) {
+			int pai = (atual - 1) / 2;
+			if (compararRestaurantes(heap[atual], heap[pai], comparacoes) < 0) {
+				Restaurante *tmp = heap[atual];
+				heap[atual] = heap[pai];
+				heap[pai] = tmp;
+				(*movimentacoes) += 3;
+				atual = pai;
 			} else {
 				break;
 			}
 		}
-
-		vet[j + 1] = chave;
-		(*movimentacoes)++;
 	}
+
+	int tamanhoHeap = n;
+	for (int i = 0; i < limite; i++) {
+		resultado[i] = heap[0];
+		Restaurante *tmp = heap[0];
+		heap[0] = heap[tamanhoHeap - 1];
+		heap[tamanhoHeap - 1] = tmp;
+		(*movimentacoes) += 3;
+		tamanhoHeap--;
+
+		int atual = 0;
+		while (2 * atual + 1 < tamanhoHeap) {
+			int esquerda = 2 * atual + 1;
+			int direita = 2 * atual + 2;
+			int menor = esquerda;
+
+			if (direita < tamanhoHeap && compararRestaurantes(heap[direita], heap[esquerda], comparacoes) < 0) {
+				menor = direita;
+			}
+
+			if (compararRestaurantes(heap[menor], heap[atual], comparacoes) < 0) {
+				Restaurante *troca = heap[atual];
+				heap[atual] = heap[menor];
+				heap[menor] = troca;
+				(*movimentacoes) += 3;
+				atual = menor;
+			} else {
+				break;
+			}
+		}
+	}
+
+	for (int i = 0; i < tamanhoHeap; i++) {
+		resultado[limite + i] = heap[i];
+	}
+
+	for (int i = 0; i < n; i++) {
+		vet[i] = resultado[i];
+	}
+
+	free(heap);
+	free(resultado);
 }
 
-static void escreverLog(char *nomeArquivo, long comparacoes, long movimentacoes, double tempoSegundos) {
+void escreverLog(char *nomeArquivo, long comparacoes, long movimentacoes, double tempoSegundos) {
 	FILE *arq = fopen(nomeArquivo, "w");
 	if (arq != NULL) {
 		fprintf(arq, "843283\t%.6f\t%ld\t%ld\n", tempoSegundos, comparacoes, movimentacoes);
@@ -312,7 +381,7 @@ int main() {
 		}
 	}
 
-	ordenarInsercaoParcialPorNome(selecionados, qtdSelecionados, 10, &comparacoes, &movimentacoes);
+	ordenarHeapsortParcialPorDataAbertura(selecionados, qtdSelecionados, 10, &comparacoes, &movimentacoes);
 
 	for (int i = 0; i < qtdSelecionados; i++) {
 		formatarRestaurante(selecionados[i]);
@@ -320,7 +389,7 @@ int main() {
 
 	clock_t fim = clock();
 	double tempoSegundos = (double) (fim - inicio) / CLOCKS_PER_SEC;
-	escreverLog("843283_insercao_parcial.txt", comparacoes, movimentacoes, tempoSegundos);
+	escreverLog("843283_heapsort_parcial.txt", comparacoes, movimentacoes, tempoSegundos);
 
 	free(selecionados);
 
