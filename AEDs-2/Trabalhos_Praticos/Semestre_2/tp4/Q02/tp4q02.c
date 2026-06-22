@@ -178,26 +178,14 @@ static void lerCsv(ColecaoRestaurantes *colecao, char *path) {
 }
 
 static ColecaoRestaurantes lerCsvAutomatico() {
-    char *caminhos[] = {
-        "/home/silashoffmann/Documentos/CC/AEDs/AEDs/AEDs-2/Trabalhos_Praticos/Semestre_2/tp4/tmp/restaurantes.csv",
-        "../tmp/restaurantes.csv",
-        "../../tmp/restaurantes.csv",
-        "../restaurantes.csv",
-        "../../CSV/restaurantes.csv",
-        "../CSV/restaurantes.csv",
-        "CSV/restaurantes.csv",
-        "restaurantes.csv",
-        "/tmp/restaurantes.csv"
-    };
-    int qtdCaminhos = sizeof(caminhos) / sizeof(caminhos[0]);
-
     ColecaoRestaurantes colecao;
     colecao.restaurantes = NULL;
     colecao.tamanho = 0;
 
-    for (int i = 0; i < qtdCaminhos; i++) {
-        FILE *arquivo = fopen(caminhos[i], "r");
-        if (arquivo != NULL) { fclose(arquivo); lerCsv(&colecao, caminhos[i]); return colecao; }
+    FILE *arquivo = fopen("../tmp/restaurantes.csv", "r");
+    if (arquivo != NULL) { 
+        fclose(arquivo); 
+        lerCsv(&colecao, "../tmp/restaurantes.csv"); 
     }
 
     return colecao;
@@ -228,58 +216,132 @@ static NoArv *criarNo(Restaurante *r) {
     NoArv *n = (NoArv *) malloc(sizeof(NoArv));
     n->elemento = r;
     n->esq = n->dir = NULL;
-    n->cor = RED; // Novos nós são vermelhos por padrão
+    n->cor = RED;
     return n;
 }
 
-static bool isRed(NoArv *no) {
-    if (no == NULL) return BLACK;
-    return no->cor;
+static NoArv* rotacionarEsq(NoArv *no) {
+    NoArv *noDir = no->dir;
+    NoArv *noDirEsq = noDir->esq;
+    noDir->esq = no;
+    no->dir = noDirEsq;
+    return noDir;
 }
 
-static NoArv* rotacionarEsq(NoArv *h) {
-    NoArv *x = h->dir;
-    h->dir = x->esq;
-    x->esq = h;
-    x->cor = h->cor;
-    h->cor = RED;
-    return x;
+static NoArv* rotacionarDir(NoArv *no) {
+    NoArv *noEsq = no->esq;
+    NoArv *noEsqDir = noEsq->dir;
+    noEsq->dir = no;
+    no->esq = noEsqDir;
+    return noEsq;
 }
 
-static NoArv* rotacionarDir(NoArv *h) {
-    NoArv *x = h->esq;
-    h->esq = x->dir;
-    x->dir = h;
-    x->cor = h->cor;
-    h->cor = RED;
-    return x;
+static NoArv* rotacionarDirEsq(NoArv *no) {
+    no->dir = rotacionarDir(no->dir);
+    return rotacionarEsq(no);
 }
 
-static void inverteCor(NoArv *h) {
-    h->cor = !h->cor;
-    if (h->esq != NULL) h->esq->cor = !h->esq->cor;
-    if (h->dir != NULL) h->dir->cor = !h->dir->cor;
+static NoArv* rotacionarEsqDir(NoArv *no) {
+    no->esq = rotacionarEsq(no->esq);
+    return rotacionarDir(no);
 }
 
-static NoArv* inserirRec(NoArv *h, Restaurante *r) {
-    if (h == NULL) {
-        return criarNo(r);
+static void balancear(NoArv **raiz, NoArv *bisavo, NoArv *avo, NoArv *pai, NoArv *i) {
+    if (pai->cor == RED) {
+        if (strcmp(pai->elemento->nome, avo->elemento->nome) > 0) {
+            if (strcmp(i->elemento->nome, pai->elemento->nome) > 0) {
+                avo = rotacionarEsq(avo);
+            } else {
+                avo = rotacionarDirEsq(avo);
+            }
+        } else {
+            if (strcmp(i->elemento->nome, pai->elemento->nome) < 0) {
+                avo = rotacionarDir(avo);
+            } else {
+                avo = rotacionarEsqDir(avo);
+            }
+        }
+
+        if (bisavo == NULL) {
+            *raiz = avo;
+        } else if (strcmp(avo->elemento->nome, bisavo->elemento->nome) < 0) {
+            bisavo->esq = avo;
+        } else {
+            bisavo->dir = avo;
+        }
+
+        avo->cor = BLACK;
+        avo->esq->cor = avo->dir->cor = RED;
     }
+}
 
-    int cmp = strcmp(r->nome, h->elemento->nome);
-    if (cmp < 0) h->esq = inserirRec(h->esq, r);
-    else if (cmp > 0) h->dir = inserirRec(h->dir, r);
-    else return h; // Não insere duplicados
+static void inserirRec(NoArv **raiz, Restaurante *r, NoArv *bisavo, NoArv *avo, NoArv *pai, NoArv *i) {
+    if (i == NULL) {
+        if (strcmp(r->nome, pai->elemento->nome) < 0) {
+            pai->esq = criarNo(r);
+        } else {
+            pai->dir = criarNo(r);
+        }
+        if (pai->cor == RED) {
+            balancear(raiz, bisavo, avo, pai, strcmp(r->nome, pai->elemento->nome) > 0 ? pai->dir : pai->esq);
+        }
+    } else {
+        if (i->esq != NULL && i->dir != NULL && i->esq->cor == RED && i->dir->cor == RED) {
+            i->cor = RED;
+            i->esq->cor = i->dir->cor = BLACK;
+            if (i == *raiz) {
+                i->cor = BLACK;
+            } else if (pai->cor == RED) {
+                balancear(raiz, bisavo, avo, pai, i);
+            }
+        }
 
-    if (isRed(h->dir) && !isRed(h->esq)) h = rotacionarEsq(h);
-    if (isRed(h->esq) && isRed(h->esq->esq)) h = rotacionarDir(h);
-    if (isRed(h->esq) && isRed(h->dir)) inverteCor(h);
-
-    return h;
+        int cmp = strcmp(r->nome, i->elemento->nome);
+        if (cmp < 0) {
+            inserirRec(raiz, r, avo, pai, i, i->esq);
+        } else if (cmp > 0) {
+            inserirRec(raiz, r, avo, pai, i, i->dir);
+        }
+    }
 }
 
 static void inserirArvore(NoArv **raiz, Restaurante *r) {
-    *raiz = inserirRec(*raiz, r);
+    if (*raiz == NULL) {
+        *raiz = criarNo(r);
+        (*raiz)->cor = BLACK;
+    } else if ((*raiz)->esq == NULL && (*raiz)->dir == NULL) {
+        if (strcmp(r->nome, (*raiz)->elemento->nome) < 0) {
+            (*raiz)->esq = criarNo(r);
+        } else if (strcmp(r->nome, (*raiz)->elemento->nome) > 0) {
+            (*raiz)->dir = criarNo(r);
+        }
+    } else if ((*raiz)->esq == NULL) {
+        if (strcmp(r->nome, (*raiz)->elemento->nome) < 0) {
+            (*raiz)->esq = criarNo(r);
+        } else if (strcmp(r->nome, (*raiz)->dir->elemento->nome) < 0) {
+            (*raiz)->esq = criarNo((*raiz)->elemento);
+            (*raiz)->elemento = r;
+        } else if (strcmp(r->nome, (*raiz)->dir->elemento->nome) > 0) {
+            (*raiz)->esq = criarNo((*raiz)->elemento);
+            (*raiz)->elemento = (*raiz)->dir->elemento;
+            (*raiz)->dir->elemento = r;
+        }
+        (*raiz)->esq->cor = (*raiz)->dir->cor = BLACK;
+    } else if ((*raiz)->dir == NULL) {
+        if (strcmp(r->nome, (*raiz)->elemento->nome) > 0) {
+            (*raiz)->dir = criarNo(r);
+        } else if (strcmp(r->nome, (*raiz)->esq->elemento->nome) > 0) {
+            (*raiz)->dir = criarNo((*raiz)->elemento);
+            (*raiz)->elemento = r;
+        } else if (strcmp(r->nome, (*raiz)->esq->elemento->nome) < 0) {
+            (*raiz)->dir = criarNo((*raiz)->elemento);
+            (*raiz)->elemento = (*raiz)->esq->elemento;
+            (*raiz)->esq->elemento = r;
+        }
+        (*raiz)->esq->cor = (*raiz)->dir->cor = BLACK;
+    } else {
+        inserirRec(raiz, r, NULL, NULL, NULL, *raiz);
+    }
     (*raiz)->cor = BLACK;
 }
 
@@ -346,7 +408,7 @@ int main() {
         if (r != NULL) inserirArvore(&raiz, r);
     }
 
-    // Consumir newline restante
+
     int ch;
     while ((ch = getchar()) != '\n' && ch != EOF) { }
 

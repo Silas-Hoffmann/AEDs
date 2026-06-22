@@ -1,9 +1,6 @@
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.Locale;
 import java.util.Scanner;
 
@@ -14,62 +11,43 @@ class ColecaoRestaurantes {
 	public ColecaoRestaurantes() {}
 
 	public void lerCsv(String path) throws IOException {
-		BufferedReader br = new BufferedReader(new FileReader(path));
-		String linha = br.readLine();
-
-		if (linha == null) {
-			br.close();
+		Scanner sc = new Scanner(new File(path));
+		if (!sc.hasNextLine()) {
+			sc.close();
 			this.restaurantes = new Restaurante[0];
 			this.tamanho = 0;
 			return;
 		}
-
+		String linha = sc.nextLine();
 		int quantidade = 0;
-		while ((linha = br.readLine()) != null) {
+		while (sc.hasNextLine()) {
+			linha = sc.nextLine();
 			if (!linha.trim().isEmpty()) {
 				quantidade++;
 			}
 		}
-		br.close();
+		sc.close();
 
 		this.restaurantes = new Restaurante[quantidade];
 		this.tamanho = quantidade;
 
-		br = new BufferedReader(new FileReader(path));
-		br.readLine();
+		sc = new Scanner(new File(path));
+		sc.nextLine();
 		int i = 0;
-		while ((linha = br.readLine()) != null) {
+		while (sc.hasNextLine()) {
+			linha = sc.nextLine();
 			if (!linha.trim().isEmpty()) {
 				this.restaurantes[i] = Restaurante.parseRestaurante(linha);
 				i++;
 			}
 		}
-		br.close();
+		sc.close();
 	}
 
 	public static ColecaoRestaurantes lerCsv() throws IOException {
-		String[] caminhos = {
-			"/home/silashoffmann/Documentos/CC/AEDs/AEDs/AEDs-2/Trabalhos_Praticos/Semestre_2/tp4/tmp/restaurantes.csv",
-			"../tmp/restaurantes.csv",
-			"../../tmp/restaurantes.csv",
-			"../restaurantes.csv",
-			"../../CSV/restaurantes.csv",
-			"../CSV/restaurantes.csv",
-			"CSV/restaurantes.csv",
-			"restaurantes.csv",
-			"/tmp/restaurantes.csv"
-		};
-
 		ColecaoRestaurantes colecao = new ColecaoRestaurantes();
-		for (String caminho : caminhos) {
-			File arquivo = new File(caminho);
-			if (arquivo.exists() && arquivo.isFile()) {
-				colecao.lerCsv(caminho);
-				return colecao;
-			}
-		}
-
-		throw new FileNotFoundException("Arquivo CSV nao encontrado.");
+		colecao.lerCsv("../tmp/restaurantes.csv");
+		return colecao;
 	}
 
 	public Restaurante buscarPorId(int id) {
@@ -221,7 +199,7 @@ class ArvoreAVL {
 		} else if (cmp > 0) {
 			no.dir = inserirRec(no.dir, r);
 		} else {
-			return no; // Elemento repetido
+			return no;
 		}
 		
 		return balancear(no);
@@ -231,7 +209,7 @@ class ArvoreAVL {
 		if (no != null) {
 			int fator = NoArvore.getNivel(no.dir) - NoArvore.getNivel(no.esq);
 			
-			// Se desbalanceada pra direita
+
 			if (Math.abs(fator) <= 1) {
 				no.setNivel();
 			} else if (fator == 2) {
@@ -324,9 +302,11 @@ class ArvoreAVL {
 
 public class tp4q01 {
 	private static void escreverLog(long comparacoes, double tempoSegundos) {
-		try (PrintWriter writer = new PrintWriter("843283_arvore_avl.txt")) {
-			writer.printf(Locale.US, "843283\t%d\t%.6f%n", comparacoes, tempoSegundos);
-		} catch (IOException ignored) {}
+		try {
+			FileWriter writer = new FileWriter("843283_arvore_avl.txt");
+			writer.write("843283\t" + comparacoes + "\t" + String.format(Locale.US, "%.6f", tempoSegundos) + "\n");
+			writer.close();
+		} catch (Exception ignored) {}
 	}
 
 	private static void registrarIds(Scanner sc, ColecaoRestaurantes colecao, ArvoreAVL arvore) {
@@ -347,7 +327,7 @@ public class tp4q01 {
 
 		registrarIds(sc, colecao, arvore);
 
-		sc.nextLine(); // Consumir o \n
+		sc.nextLine();
 
 		long comparacoes = 0;
 		long inicio = System.nanoTime();

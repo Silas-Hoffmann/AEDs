@@ -41,7 +41,7 @@ class ArvoreEstrutura {
             raiz.esq = new NoAN(raiz.elemento);
             raiz.elemento = elemento;
         } else {
-            raiz.esq = new NoA(raiz.elemento);
+            raiz.esq = new NoAN(raiz.elemento);
             raiz.elemento = raiz.dir.elemento;
             raiz.dir.elemento = elemento;
         }
@@ -53,7 +53,7 @@ class ArvoreEstrutura {
             raiz.dir = new NoAN(raiz.elemento);
             raiz.elemento = elemento;
         } else {
-            raiz.dir = new NoA(raiz.elemento);
+            raiz.dir = new NoAN(raiz.elemento);
             raiz.elemento = raiz.esq.elemento;
             raiz.esq.elemento = elemento;
         }
