@@ -15,13 +15,13 @@ class No {
     }
 }
 
-class ArvoreEstrutura {
+public class ArvoreBinaria {
     No raiz;
-    ArvoreEstrutura(){
+    public ArvoreBinaria(){
         raiz = null;
     }
 
-    void balancear() {
+    public void balancear() {
         ArrayList<Integer> elementos = new ArrayList<>();
         armazenarCentral(raiz, elementos); 
         raiz = construirArvoreBalanceada(elementos, 0, elementos.size() - 1);
@@ -44,7 +44,7 @@ class ArvoreEstrutura {
         return novoNo;
     }
 
-    void inserir(int x)throws Exception { // chamada inicial da recursao
+    public void inserir(int x)throws Exception { // chamada inicial da recursao
         raiz = inserir(x, raiz);
     }
     No inserir (int x, No i)throws Exception { // insercao com retorno de referencia
@@ -60,7 +60,7 @@ class ArvoreEstrutura {
         return i;
     }
 
-    void inserirPai(int x)throws Exception { // insercao com passagem de pai
+    public void inserirPai(int x)throws Exception { // insercao com passagem de pai
         if (raiz==null){
             raiz = new No(x);
         } else if (x<raiz.elemento){
@@ -87,7 +87,7 @@ class ArvoreEstrutura {
         }
     }
 
-    boolean pesquisar(int x){
+    public boolean pesquisar(int x){
         return pesquisar (x, raiz); // chamada inicial da recursao
     }
     boolean pesquisar(int x, No i){
@@ -128,7 +128,7 @@ class ArvoreEstrutura {
         }
     }
 
-    void remover(int x) throws Exception {
+    public void remover(int x) throws Exception {
         raiz = remover(x, raiz);
     }
     No remover(int x, No i) throws Exception {
@@ -157,9 +157,15 @@ class ArvoreEstrutura {
         return i.elemento;
     }
 
-    void exibirVisual() {
+    public void exibirVisual() {
         System.out.println("\n--- ESTRUTURA VISUAL DA ÁRVORE ---");
         exibirVisual(raiz, "", true, true);
+    }
+
+    public void mostrar() {
+        System.out.print("[ ");
+        caminharCentral(raiz);
+        System.out.println("]");
     }
     private void exibirVisual(No no, String prefixo, boolean isEsquerda, boolean isRaiz) {
         if (no != null) {
@@ -176,72 +182,6 @@ class ArvoreEstrutura {
             
             exibirVisual(no.esq, novoPrefixo, true, false);
             exibirVisual(no.dir, novoPrefixo, false, false);
-        }
-    }
-}
-
-public class ArvoreBinaria {
-    public static void main(String[] args) {
-        ArvoreEstrutura arvore = new ArvoreEstrutura();
-        
-        int[] dados = {
-            50, 30, 70, 20, 40, 60, 80, 15, 25, 35, 45, 
-            55, 65, 75, 85, 10, 18, 22, 28, 33, 38, 43, 48, 90
-        };
-
-        System.out.println("Inserindo " + dados.length + " elementos na árvore...\n");
-        
-        try {
-            for (int elemento : dados) {
-                arvore.inserir(elemento);
-            }
-            
-
-            System.out.println("Estrutura original da árvore:");
-            arvore.exibirVisual();
-
-
-            System.out.println("\nExecutando arvore.balancear()...");
-            arvore.balancear();
-            
-            System.out.println("Estrutura após o balanceamento:");
-            arvore.exibirVisual();
-            
-
-            System.out.println("\n--- CAMINHAMENTOS ---");
-            System.out.print("Central (Ordenado): ");
-            arvore.caminharCentral(arvore.raiz);
-            System.out.println();
-
-            System.out.print("Pré-fixado:         ");
-            arvore.caminharPre(arvore.raiz);
-            System.out.println();
-
-            System.out.print("Pós-fixado:         ");
-            arvore.caminharPos(arvore.raiz);
-            System.out.println();
-            
-            System.out.println("\n--- TESTE DE PESQUISA ---");
-            int alvo = 43;
-            if (arvore.pesquisar(alvo)) {
-                System.out.println("O elemento " + alvo + " foi encontrado na árvore.");
-            } else {
-                System.out.println("O elemento " + alvo + " NÃO foi encontrado na árvore.");
-            }
-
-            System.out.println("\n--- TESTE DE REMOÇÃO ---");
-            int paraRemover = 30;
-            System.out.println("Removendo o elemento " + paraRemover + "...");
-            arvore.remover(paraRemover);
-            
-            System.out.print("Caminhamento Central após a remoção: ");
-            arvore.caminharCentral(arvore.raiz);
-            System.out.println();
-
-            arvore.exibirVisual();
-
-        } catch (Exception e) {
-            System.out.println("Erro durante a execução: " + e.getMessage());
         }
     }
 }

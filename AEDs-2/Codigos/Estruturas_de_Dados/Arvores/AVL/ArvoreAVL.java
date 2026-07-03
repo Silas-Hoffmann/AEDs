@@ -88,6 +88,10 @@ public class ArvoreAVL {
 		}
 	}
 
+    public void mostrar() {
+		caminharCentral();
+	}
+
     public void inserir(int x) throws Exception {
 		raiz = inserir(x, raiz);
 	}
