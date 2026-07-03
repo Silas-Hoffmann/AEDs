@@ -14,10 +14,10 @@ class CelulaDupla {
     }
 }
 
-class listaDuplaEncadeada {
+class FistaDuplaEncadeada {
     private CelulaDupla primeiro, ultimo;
 
-    public listaDuplaEncadeada() {
+    public FistaDuplaEncadeada() {
         primeiro = new CelulaDupla();
         ultimo = primeiro;
     }

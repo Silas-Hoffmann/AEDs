@@ -1,3 +1,5 @@
+package Pilha;
+
 /* neste caso, cada celula aponta para a proxima
 
 Comportamento:
@@ -16,9 +18,9 @@ class Celula { // estrutura de uma celula
     }
 }
 
-public class pilhaEncadeada {
+public class PilhaEncadeada {
     private Celula topo;
-    public pilhaEncadeada(){ // construtor
+    public PilhaEncadeada(){ // construtor
         topo = null;
     }
 

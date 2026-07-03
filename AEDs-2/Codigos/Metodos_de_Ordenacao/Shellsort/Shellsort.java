@@ -1,4 +1,5 @@
-public class shellsort {
+package Shellsort;
+public class Shellsort {
     static int array[] = new int[] {12, 4, 8, 2, 14, 17, 6, 18, 10, 16, 15, 5, 13, 9, 1, 11, 7, 3};
     static int n = array.length;
 

@@ -1,6 +1,7 @@
+package Quicksort;
 import java.util.Arrays;
 
-public class quicksort {
+public class Quicksort {
     static int arranjo[] = {37, 4, 22, 48, 9, 31, 15, 2, 44, 28};
 
     public static void swap (int i, int j){

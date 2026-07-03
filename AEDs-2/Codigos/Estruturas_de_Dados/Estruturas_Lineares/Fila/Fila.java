@@ -1,6 +1,6 @@
 import java.util.*;
 
-public class fila {
+public class Fila {
 
     static void mostrar(int[] fila, int posicao) {
         for (int i = 0; i < posicao; i++) {

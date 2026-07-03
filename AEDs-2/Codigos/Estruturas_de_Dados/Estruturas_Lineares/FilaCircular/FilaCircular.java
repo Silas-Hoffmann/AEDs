@@ -1,6 +1,7 @@
+package FilaCircular;
 import java.util.*;
 
-public class filaCircular {
+public class FilaCircular {
     static int MAXTAM = 10;
     static int array[] = new int[MAXTAM];
     static int primeiro, ultimo;

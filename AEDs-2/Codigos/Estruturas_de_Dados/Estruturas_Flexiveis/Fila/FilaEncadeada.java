@@ -1,3 +1,4 @@
+package Fila;
 /* nesse caso, cada celula aponta para a proxima
 
 Comportamento:
@@ -16,9 +17,9 @@ class Celula {
     }
 }
 
-public class filaEncadeada {
+public class FilaEncadeada {
     private Celula primeiro, ultimo;
-    public filaEncadeada (){
+    public FilaEncadeada (){
         primeiro = new Celula();
         ultimo = primeiro;
     }

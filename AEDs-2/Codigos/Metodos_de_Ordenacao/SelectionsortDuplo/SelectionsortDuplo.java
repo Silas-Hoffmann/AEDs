@@ -2,9 +2,10 @@
 // esse metodo faz o mesmo numero de comparacoes, mas com menos repeticoes
 // confira no final do codigo, um exemplo explicado
 
+package SelectionsortDuplo;
 import java.util.Scanner;
 
-public class selectionsortDuplo {
+public class SelectionsortDuplo {
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);

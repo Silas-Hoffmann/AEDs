@@ -1,6 +1,7 @@
+package MergeSort;
 import java.util.Scanner;
 
-public class mergesort {
+public class Mergesort {
 
     static int[] array;
 

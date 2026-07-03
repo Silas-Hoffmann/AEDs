@@ -1,4 +1,5 @@
-public class insertionsort {
+package InsertionSort;
+public class Insertionsort {
     static int arranjo[] = new int[] {101, 115, 30, 63, 47, 20};
     static int tam = 6;
 

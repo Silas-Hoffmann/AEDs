@@ -1,15 +1,16 @@
+package Lista;
 import java.util.*;
 
-class lista {
+class Lista {
     //--------------------------------
     // construcao da lista
     int[] array;
     int n;
 
-    lista(){
+    Lista(){
         this(6);
     }
-    lista (int tamanho){
+    Lista (int tamanho){
         array = new int[tamanho];
         n=0;
     }
@@ -106,7 +107,7 @@ class lista {
         System.out.print("==== LISTA LINEAR ====");
         System.out.print("digite o tamanho da lista: ");
         int tam = sc.nextInt();
-        lista lista = new lista(tam);
+        Lista lista = new Lista(tam);
         int opcao = -1;
 
         while (opcao != 0) {

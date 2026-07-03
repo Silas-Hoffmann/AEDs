@@ -1,6 +1,7 @@
+package Pilha;
 import java.util.*;
 
-public class pilha {
+public class Pilha {
     static void mostrar(int[] pilha, int posicao) {
         if (posicao == 0) {
             System.out.println("Pilha vazia");

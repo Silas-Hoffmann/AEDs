@@ -10,9 +10,9 @@ class Celula {
     }
 }
 
-public class listaEncadeada {
+public class ListaEncadeada {
     private Celula primeiro, ultimo;
-    public listaEncadeada (){ // construtor
+    public ListaEncadeada (){ // construtor
         primeiro = new Celula();
         ultimo = primeiro;
     }

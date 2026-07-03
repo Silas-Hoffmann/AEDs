@@ -1,3 +1,4 @@
+package Matriz;
 // deu alguns erros. Resolver depois
 class Celula {
     public int elemento;
@@ -100,7 +101,7 @@ class MatrizEstrutura {
     }
 }
 
-public class matrizEncadeada {
+public class MatrizEncadeada {
     static MatrizEstrutura estrutura = new MatrizEstrutura(3,3);
     public static void main (String[] args){
         estrutura.setElemento(0,0,10);
