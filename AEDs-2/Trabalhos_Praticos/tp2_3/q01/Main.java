@@ -1,3 +1,5 @@
+// retirar: ArrayList e trim
+
 import java.io.*;
 import java.util.*;
 
@@ -212,7 +214,7 @@ class LeitorCsv {
         List<Veiculo> veiculos = new ArrayList<>();
 
         try (Scanner leitor = new Scanner(new File(caminhoArquivo))) {
-            if (leitor.hasNextLine()) {
+            if (leitor.hasNextLine()) { // duplicado?
                 leitor.nextLine();
             }
             while (leitor.hasNextLine()) {
@@ -222,7 +224,6 @@ class LeitorCsv {
                 }
             }
         }
-
         return veiculos.toArray(new Veiculo[0]);
     }
 }
