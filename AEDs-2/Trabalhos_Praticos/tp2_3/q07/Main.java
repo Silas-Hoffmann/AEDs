@@ -1,6 +1,23 @@
 import java.io.*;
 import java.util.*;
 
+class Texto {
+    public static String limpar(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        int inicio = 0;
+        int fim = texto.length();
+        while (inicio < fim && Character.isWhitespace(texto.charAt(inicio))) {
+            inicio++;
+        }
+        while (fim > inicio && Character.isWhitespace(texto.charAt(fim - 1))) {
+            fim--;
+        }
+        return texto.substring(inicio, fim);
+    }
+}
+
 class Data {
     private int ano;
     private int mes;
@@ -29,11 +46,11 @@ class Data {
     }
 
     public static Data parseData(String texto) {
-        if (texto == null || texto.trim().isEmpty()) {
+        if (Texto.limpar(texto).isEmpty()) {
             return new Data();
         }
 
-        String[] partes = texto.trim().split("-");
+        String[] partes = Texto.limpar(texto).split("-");
         if (partes.length != 3) {
             return new Data();
         }
@@ -180,14 +197,18 @@ class Veiculo {
 
     public String format() {
         return "[" + id + " ## " + marca + " ## " + modelo + " ## " + ano
-                + " ## " + categoria + " ## " + Arrays.toString(combustivel)
-                + " ## " + cilindros + " ## " + cilindrada + " ## " + transmissao
-                + " ## " + tracao + " ## " + consumoCidade + " ## " + consumoEstrada
+                + " ## " + categoria + " ## "
+                + Arrays.toString(combustivel).replace(", ", ",")
+                + " ## " + cilindros + " ## "
+                + String.format(Locale.US, "%.1f", cilindrada)
+                + " ## " + transmissao
+                + " ## " + tracao + " ## " + String.format(Locale.US, "%.2f", consumoCidade)
+                + " ## " + String.format(Locale.US, "%.2f", consumoEstrada)
                 + " ## " + co2 + " ## " + turbo + " ## " + dataRegistro.format() + "]";
     }
 
     private static String campo(String texto) {
-        return texto == null ? "" : texto.trim();
+        return Texto.limpar(texto);
     }
 
     private static int inteiro(String texto) {
@@ -209,7 +230,8 @@ class Veiculo {
 
 class LeitorCsv {
     public Veiculo[] ler(String caminhoArquivo) throws IOException {
-        List<Veiculo> veiculos = new ArrayList<>();
+        Veiculo[] veiculos = new Veiculo[128];
+        int quantidade = 0;
 
         try (Scanner leitor = new Scanner(new File(caminhoArquivo))) {
             if (leitor.hasNextLine()) {
@@ -217,18 +239,25 @@ class LeitorCsv {
             }
             while (leitor.hasNextLine()) {
                 String linha = leitor.nextLine();
-                if (!linha.trim().isEmpty()) {
-                    veiculos.add(Veiculo.parseVeiculo(linha));
+                if (!Texto.limpar(linha).isEmpty()) {
+                    if (quantidade == veiculos.length) {
+                        Veiculo[] temporario = new Veiculo[veiculos.length * 2];
+                        System.arraycopy(veiculos, 0, temporario, 0, veiculos.length);
+                        veiculos = temporario;
+                    }
+                    veiculos[quantidade++] = Veiculo.parseVeiculo(linha);
                 }
             }
         }
 
-        return veiculos.toArray(new Veiculo[0]);
+        Veiculo[] resultado = new Veiculo[quantidade];
+        System.arraycopy(veiculos, 0, resultado, 0, quantidade);
+        return resultado;
     }
 }
 
 public class Main {
-    private static final String CAMINHO_CSV = "/tmp/VEICULOS.CSV";
+    private static final String CAMINHO_CSV = "/tmp/veiculos.csv";
 
     private static Veiculo pesquisaSequencial(Veiculo[] veiculos, int id) {
         for (Veiculo veiculo : veiculos) {
@@ -239,48 +268,51 @@ public class Main {
         return null;
     }
 
-    private static void insertionSort(Veiculo[] veiculos) {
+    private static void bucketSort(Veiculo[] veiculos) {
+        if (veiculos == null || veiculos.length < 2) {
+            return;
+        }
+
+        double menor = veiculos[0].getCilindrada();
+        double maior = veiculos[0].getCilindrada();
         for (int i = 1; i < veiculos.length; i++) {
-            Veiculo atual = veiculos[i];
-            int j = i - 1;
-
-            while (j >= 0
-                    && veiculos[j].getModelo().compareTo(atual.getModelo()) > 0) {
-                veiculos[j + 1] = veiculos[j];
-                j--;
-            }
-            veiculos[j + 1] = atual;
+            menor = Math.min(menor, veiculos[i].getCilindrada());
+            maior = Math.max(maior, veiculos[i].getCilindrada());
         }
-    }
 
-    private static void radixSort(Veiculo[] veiculos) {
-        long maiorChave = 0;
+        int quantidadeBaldes = veiculos.length;
+        Veiculo[][] baldes = new Veiculo[quantidadeBaldes][];
+        int[] quantidades = new int[quantidadeBaldes];
+        for (int i = 0; i < quantidadeBaldes; i++) {
+            baldes[i] = new Veiculo[veiculos.length];
+        }
+
         for (Veiculo veiculo : veiculos) {
-            long chave = Double.doubleToLongBits(veiculo.getCilindrada());
-            maiorChave = Math.max(maiorChave, chave);
+            int indice = maior == menor ? 0
+                    : (int) ((veiculo.getCilindrada() - menor)
+                    * quantidadeBaldes / (maior - menor));
+            if (indice == quantidadeBaldes) {
+                indice--;
+            }
+            baldes[indice][quantidades[indice]++] = veiculo;
         }
 
-        for (long exp = 1; maiorChave / exp > 0; exp *= 10) {
-            int[] contagem = new int[10];
-            Veiculo[] saida = new Veiculo[veiculos.length];
-
-            for (Veiculo veiculo : veiculos) {
-                long chave = Double.doubleToLongBits(veiculo.getCilindrada());
-                contagem[(int) ((chave / exp) % 10)]++;
+        int posicao = 0;
+        for (int indiceBalde = 0; indiceBalde < quantidadeBaldes; indiceBalde++) {
+            for (int i = 1; i < quantidades[indiceBalde]; i++) {
+                Veiculo atual = baldes[indiceBalde][i];
+                int j = i - 1;
+                while (j >= 0 && baldes[indiceBalde][j].getCilindrada()
+                        > atual.getCilindrada()) {
+                    baldes[indiceBalde][j + 1] = baldes[indiceBalde][j];
+                    j--;
+                }
+                baldes[indiceBalde][j + 1] = atual;
             }
 
-            for (int i = 1; i < contagem.length; i++) {
-                contagem[i] += contagem[i - 1];
+            for (int i = 0; i < quantidades[indiceBalde]; i++) {
+                veiculos[posicao++] = baldes[indiceBalde][i];
             }
-
-            for (int i = veiculos.length - 1; i >= 0; i--) {
-                long chave = Double.doubleToLongBits(veiculos[i].getCilindrada());
-                int digito = (int) ((chave / exp) % 10);
-                saida[contagem[digito] - 1] = veiculos[i];
-                contagem[digito]--;
-            }
-
-            System.arraycopy(saida, 0, veiculos, 0, veiculos.length);
         }
     }
 
@@ -288,7 +320,8 @@ public class Main {
         Veiculo[] veiculos = new LeitorCsv().ler(CAMINHO_CSV);
         Scanner scanner = new Scanner(System.in);
 
-        List<Veiculo> encontrados = new ArrayList<>(); // ArrayList pois nao sabemos a quantidade de entradas
+        Veiculo[] encontrados = new Veiculo[128];
+        int quantidadeEncontrados = 0;
 
         while (scanner.hasNextInt()) {
             int id = scanner.nextInt();
@@ -298,11 +331,17 @@ public class Main {
 
             Veiculo encontrado = pesquisaSequencial(veiculos, id);
             if (encontrado != null) {
-                encontrados.add(encontrado);
+                if (quantidadeEncontrados == encontrados.length) {
+                    Veiculo[] temporario = new Veiculo[encontrados.length * 2];
+                    System.arraycopy(encontrados, 0, temporario, 0, encontrados.length);
+                    encontrados = temporario;
+                }
+                encontrados[quantidadeEncontrados++] = encontrado;
             }
         }
-        Veiculo[] resposta = encontrados.toArray(new Veiculo[0]); // Transforma o ArrayList em um array
-        radixSort(resposta);
+        Veiculo[] resposta = new Veiculo[quantidadeEncontrados];
+        System.arraycopy(encontrados, 0, resposta, 0, quantidadeEncontrados);
+        bucketSort(resposta);
 
         for (Veiculo veiculo : resposta) { // each for
             System.out.println(veiculo.format());

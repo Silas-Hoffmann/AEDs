@@ -1,7 +1,23 @@
-// retirar: ArrayList e trim
 
 import java.io.*;
 import java.util.*;
+
+class Texto {
+    public static String limpar(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        int inicio = 0;
+        int fim = texto.length();
+        while (inicio < fim && Character.isWhitespace(texto.charAt(inicio))) {
+            inicio++;
+        }
+        while (fim > inicio && Character.isWhitespace(texto.charAt(fim - 1))) {
+            fim--;
+        }
+        return texto.substring(inicio, fim);
+    }
+}
 
 class Data {
     private int ano;
@@ -31,11 +47,11 @@ class Data {
     }
 
     public static Data parseData(String texto) {
-        if (texto == null || texto.trim().isEmpty()) {
+        if (Texto.limpar(texto).isEmpty()) {
             return new Data();
         }
 
-        String[] partes = texto.trim().split("-");
+        String[] partes = Texto.limpar(texto).split("-");
         if (partes.length != 3) {
             return new Data();
         }
@@ -182,14 +198,18 @@ class Veiculo {
 
     public String format() {
         return "[" + id + " ## " + marca + " ## " + modelo + " ## " + ano
-                + " ## " + categoria + " ## " + Arrays.toString(combustivel)
-                + " ## " + cilindros + " ## " + cilindrada + " ## " + transmissao
-                + " ## " + tracao + " ## " + consumoCidade + " ## " + consumoEstrada
+                + " ## " + categoria + " ## "
+                + Arrays.toString(combustivel).replace(", ", ",")
+                + " ## " + cilindros + " ## "
+                + String.format(Locale.US, "%.1f", cilindrada)
+                + " ## " + transmissao
+                + " ## " + tracao + " ## " + String.format(Locale.US, "%.2f", consumoCidade)
+                + " ## " + String.format(Locale.US, "%.2f", consumoEstrada)
                 + " ## " + co2 + " ## " + turbo + " ## " + dataRegistro.format() + "]";
     }
 
     private static String campo(String texto) {
-        return texto == null ? "" : texto.trim();
+        return Texto.limpar(texto);
     }
 
     private static int inteiro(String texto) {
@@ -211,7 +231,8 @@ class Veiculo {
 
 class LeitorCsv {
     public Veiculo[] ler(String caminhoArquivo) throws IOException {
-        List<Veiculo> veiculos = new ArrayList<>();
+        Veiculo[] veiculos = new Veiculo[128];
+        int quantidade = 0;
 
         try (Scanner leitor = new Scanner(new File(caminhoArquivo))) {
             if (leitor.hasNextLine()) { // duplicado?
@@ -219,17 +240,24 @@ class LeitorCsv {
             }
             while (leitor.hasNextLine()) {
                 String linha = leitor.nextLine();
-                if (!linha.trim().isEmpty()) {
-                    veiculos.add(Veiculo.parseVeiculo(linha));
+                if (!Texto.limpar(linha).isEmpty()) {
+                    if (quantidade == veiculos.length) {
+                        Veiculo[] temporario = new Veiculo[veiculos.length * 2];
+                        System.arraycopy(veiculos, 0, temporario, 0, veiculos.length);
+                        veiculos = temporario;
+                    }
+                    veiculos[quantidade++] = Veiculo.parseVeiculo(linha);
                 }
             }
         }
-        return veiculos.toArray(new Veiculo[0]);
+        Veiculo[] resultado = new Veiculo[quantidade];
+        System.arraycopy(veiculos, 0, resultado, 0, quantidade);
+        return resultado;
     }
 }
 
 public class Main {
-    private static final String CAMINHO_CSV = "/tmp/VEICULOS.CSV";
+    private static final String CAMINHO_CSV = "/tmp/veiculos.csv";
 
     private static Veiculo pesquisaSequencial(Veiculo[] veiculos, int id) {
         for (Veiculo veiculo : veiculos) {

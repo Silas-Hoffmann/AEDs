@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define CAMINHO_CSV "/tmp/VEICULOS.CSV"
+#define CAMINHO_CSV "/tmp/veiculos.csv"
 #define TAMANHO_LINHA 4096
 #define TAMANHO_CAMPO 256
 #define TAMANHO_COMBUSTIVEL 16
@@ -33,13 +33,26 @@ typedef struct {
     Data dataRegistro;
 } Veiculo;
 
-static void copiarCampo(char *destino, size_t tamanho, const char *origem) {
+static void copiarMinusculas(char *destino, const char *origem) {
+    int i = 0;
+    while (origem[i] != '\0') {
+        char caractere = origem[i];
+        if (caractere >= 'A' && caractere <= 'Z') {
+            caractere = (char)(caractere - 'A' + 'a');
+        }
+        destino[i] = caractere;
+        i++;
+    }
+    destino[i] = '\0';
+}
+
+static void copiarCampo(char *destino, int tamanho, const char *origem) {
     while (*origem == ' ' || *origem == '\t' || *origem == '\n' || *origem == '\r') {
         origem++;
     }
 
     snprintf(destino, tamanho, "%s", origem);
-    size_t fim = strlen(destino);
+    int fim = (int)strlen(destino);
     while (fim > 0 && (destino[fim - 1] == ' ' || destino[fim - 1] == '\t'
             || destino[fim - 1] == '\n' || destino[fim - 1] == '\r')) {
         destino[--fim] = '\0';
@@ -146,12 +159,12 @@ static void imprimirVeiculo(const Veiculo *veiculo) {
 
     for (int i = 0; i < veiculo->quantidadeCombustiveis; i++) {
         if (i > 0) {
-            printf(", ");
+            printf(",");
         }
         printf("%s", veiculo->combustivel[i]);
     }
 
-    printf("] ## %d ## %g ## %s ## %s ## %g ## %g ## %g ## %s ## %02d/%02d/%04d]\n",
+    printf("] ## %d ## %.1f ## %s ## %s ## %.2f ## %.2f ## %.1f ## %s ## %02d/%02d/%04d]\n",
             veiculo->cilindros, veiculo->cilindrada, veiculo->transmissao,
             veiculo->tracao, veiculo->consumoCidade, veiculo->consumoEstrada,
             veiculo->co2, veiculo->turbo ? "true" : "false",
@@ -159,8 +172,8 @@ static void imprimirVeiculo(const Veiculo *veiculo) {
             veiculo->dataRegistro.ano);
 }
 
-static Veiculo *pesquisaSequencial(Veiculo *veiculos, size_t quantidade, int id) {
-    for (size_t i = 0; i < quantidade; i++) {
+static Veiculo *pesquisaSequencial(Veiculo *veiculos, int quantidade, int id) {
+    for (int i = 0; i < quantidade; i++) {
         if (veiculos[i].id == id) {
             return &veiculos[i];
         }
@@ -168,12 +181,16 @@ static Veiculo *pesquisaSequencial(Veiculo *veiculos, size_t quantidade, int id)
     return NULL;
 }
 
-static void selectionSort(Veiculo *veiculos, size_t quantidade) {
-    for (size_t i = 0; i + 1 < quantidade; i++) {
-        size_t menor = i;
+static void selectionSort(Veiculo *veiculos, int quantidade) {
+    for (int i = 0; i + 1 < quantidade; i++) {
+        int menor = i;
 
-        for (size_t j = i + 1; j < quantidade; j++) {
-            if (strcmp(veiculos[j].modelo, veiculos[menor].modelo) < 0) {
+        for (int j = i + 1; j < quantidade; j++) {
+            char modeloAtual[256];
+            char modeloMenor[256];
+            copiarMinusculas(modeloAtual, veiculos[j].modelo);
+            copiarMinusculas(modeloMenor, veiculos[menor].modelo);
+            if (strcmp(modeloAtual, modeloMenor) < 0) {
                 menor = j;
             }
         }
@@ -186,7 +203,7 @@ static void selectionSort(Veiculo *veiculos, size_t quantidade) {
     }
 }
 
-static void radixSort(Veiculo *veiculos, size_t quantidade) {
+static void radixSort(Veiculo *veiculos, int quantidade) {
     if (quantidade == 0) {
         return;
     }
@@ -199,7 +216,7 @@ static void radixSort(Veiculo *veiculos, size_t quantidade) {
     for (unsigned int deslocamento = 0; deslocamento < 32; deslocamento += 8) {
         int contagem[256] = {0};
 
-        for (size_t i = 0; i < quantidade; i++) {
+        for (int i = 0; i < quantidade; i++) {
             unsigned int chave = ((unsigned int)veiculos[i].ano ^ 0x80000000u)
                     >> deslocamento;
             contagem[chave & 0xFFu]++;
@@ -209,18 +226,66 @@ static void radixSort(Veiculo *veiculos, size_t quantidade) {
             contagem[i] += contagem[i - 1];
         }
 
-        for (size_t i = quantidade; i > 0; i--) {
-            size_t indice = i - 1;
+        for (int i = quantidade; i > 0; i--) {
+            int indice = i - 1;
             unsigned int chave = ((unsigned int)veiculos[indice].ano
                     ^ 0x80000000u) >> deslocamento;
             auxiliar[--contagem[chave & 0xFFu]] = veiculos[indice];
         }
 
-        for (size_t i = 0; i < quantidade; i++) {
+        for (int i = 0; i < quantidade; i++) {
             veiculos[i] = auxiliar[i];
         }
     }
 
+    free(auxiliar);
+}
+
+static void CountingSort(Veiculo *veiculos, int quantidade) {
+    if (quantidade < 2) {
+        return;
+    }
+
+    int menor = veiculos[0].ano;
+    int maior = veiculos[0].ano;
+    for (int i = 1; i < quantidade; i++) {
+        if (veiculos[i].ano < menor) {
+            menor = veiculos[i].ano;
+        }
+        if (veiculos[i].ano > maior) {
+            maior = veiculos[i].ano;
+        }
+    }
+
+    int intervalo = maior - menor + 1;
+    int *contagem = calloc((unsigned int)intervalo, sizeof(int));
+    Veiculo *auxiliar = malloc(quantidade * sizeof(Veiculo));
+    if (contagem == NULL || auxiliar == NULL) {
+        free(contagem);
+        free(auxiliar);
+        return;
+    }
+
+    for (int i = 0; i < quantidade; i++) {
+        int indice = veiculos[i].ano - menor;
+        contagem[indice]++;
+    }
+
+    for (int i = 1; i < intervalo; i++) {
+        contagem[i] += contagem[i - 1];
+    }
+
+    for (int i = quantidade; i > 0; i--) {
+        int indice = i - 1;
+        int chave = veiculos[indice].ano - menor;
+        auxiliar[--contagem[chave]] = veiculos[indice];
+    }
+
+    for (int i = 0; i < quantidade; i++) {
+        veiculos[i] = auxiliar[i];
+    }
+
+    free(contagem);
     free(auxiliar);
 }
 
@@ -230,8 +295,8 @@ int main(void) {
         return 1;
     }
 
-    size_t capacidade = 128;
-    size_t quantidade = 0;
+    int capacidade = 128;
+    int quantidade = 0;
     Veiculo *veiculos = malloc(capacidade * sizeof(Veiculo));
     char linha[TAMANHO_LINHA];
 
@@ -263,8 +328,8 @@ int main(void) {
     }
     fclose(arquivo);
 
-    size_t capacidadeResposta = 128;
-    size_t quantidadeResposta = 0;
+    int capacidadeResposta = 128;
+    int quantidadeResposta = 0;
     Veiculo *resposta = malloc(capacidadeResposta * sizeof(Veiculo));
     if (resposta == NULL) {
         free(veiculos);
@@ -294,7 +359,7 @@ int main(void) {
     }
 
     radixSort(resposta, quantidadeResposta);
-    for (size_t i = 0; i < quantidadeResposta; i++) {
+    for (int i = 0; i < quantidadeResposta; i++) {
         imprimirVeiculo(&resposta[i]);
     }
 

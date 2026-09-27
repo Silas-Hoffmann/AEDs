@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define CAMINHO_CSV "/tmp/VEICULOS.CSV"
+#define CAMINHO_CSV "/tmp/veiculos.csv"
 #define TAMANHO_LINHA 4096
 #define TAMANHO_CAMPO 256
 #define TAMANHO_COMBUSTIVEL 16
@@ -33,13 +33,26 @@ typedef struct {
     Data dataRegistro;
 } Veiculo;
 
-static void copiarCampo(char *destino, size_t tamanho, const char *origem) {
+static void copiarMinusculas(char *destino, const char *origem) {
+    int i = 0;
+    while (origem[i] != '\0') {
+        char caractere = origem[i];
+        if (caractere >= 'A' && caractere <= 'Z') {
+            caractere = (char)(caractere - 'A' + 'a');
+        }
+        destino[i] = caractere;
+        i++;
+    }
+    destino[i] = '\0';
+}
+
+static void copiarCampo(char *destino, int tamanho, const char *origem) {
     while (*origem == ' ' || *origem == '\t' || *origem == '\n' || *origem == '\r') {
         origem++;
     }
 
     snprintf(destino, tamanho, "%s", origem);
-    size_t fim = strlen(destino);
+    int fim = (int)strlen(destino);
     while (fim > 0 && (destino[fim - 1] == ' ' || destino[fim - 1] == '\t'
             || destino[fim - 1] == '\n' || destino[fim - 1] == '\r')) {
         destino[--fim] = '\0';
@@ -146,12 +159,12 @@ static void imprimirVeiculo(const Veiculo *veiculo) {
 
     for (int i = 0; i < veiculo->quantidadeCombustiveis; i++) {
         if (i > 0) {
-            printf(", ");
+            printf(",");
         }
         printf("%s", veiculo->combustivel[i]);
     }
 
-    printf("] ## %d ## %g ## %s ## %s ## %g ## %g ## %g ## %s ## %02d/%02d/%04d]\n",
+    printf("] ## %d ## %.1f ## %s ## %s ## %.2f ## %.2f ## %.1f ## %s ## %02d/%02d/%04d]\n",
             veiculo->cilindros, veiculo->cilindrada, veiculo->transmissao,
             veiculo->tracao, veiculo->consumoCidade, veiculo->consumoEstrada,
             veiculo->co2, veiculo->turbo ? "true" : "false",
@@ -159,8 +172,8 @@ static void imprimirVeiculo(const Veiculo *veiculo) {
             veiculo->dataRegistro.ano);
 }
 
-static Veiculo *pesquisaSequencial(Veiculo *veiculos, size_t quantidade, int id) {
-    for (size_t i = 0; i < quantidade; i++) {
+static Veiculo *pesquisaSequencial(Veiculo *veiculos, int quantidade, int id) {
+    for (int i = 0; i < quantidade; i++) {
         if (veiculos[i].id == id) {
             return &veiculos[i];
         }
@@ -168,12 +181,16 @@ static Veiculo *pesquisaSequencial(Veiculo *veiculos, size_t quantidade, int id)
     return NULL;
 }
 
-static void selectionSort(Veiculo *veiculos, size_t quantidade) {
-    for (size_t i = 0; i + 1 < quantidade; i++) {
-        size_t menor = i;
+static void selectionSort(Veiculo *veiculos, int quantidade) {
+    for (int i = 0; i + 1 < quantidade; i++) {
+        int menor = i;
 
-        for (size_t j = i + 1; j < quantidade; j++) {
-            if (strcmp(veiculos[j].modelo, veiculos[menor].modelo) < 0) {
+        for (int j = i + 1; j < quantidade; j++) {
+            char modeloAtual[256];
+            char modeloMenor[256];
+            copiarMinusculas(modeloAtual, veiculos[j].modelo);
+            copiarMinusculas(modeloMenor, veiculos[menor].modelo);
+            if (strcmp(modeloAtual, modeloMenor) < 0) {
                 menor = j;
             }
         }
@@ -192,8 +209,8 @@ int main(void) {
         return 1;
     }
 
-    size_t capacidade = 128;
-    size_t quantidade = 0;
+    int capacidade = 128;
+    int quantidade = 0;
     Veiculo *veiculos = malloc(capacidade * sizeof(Veiculo));
     char linha[TAMANHO_LINHA];
 
@@ -225,8 +242,8 @@ int main(void) {
     }
     fclose(arquivo);
 
-    size_t capacidadeResposta = 128;
-    size_t quantidadeResposta = 0;
+    int capacidadeResposta = 128;
+    int quantidadeResposta = 0;
     Veiculo *resposta = malloc(capacidadeResposta * sizeof(Veiculo));
     if (resposta == NULL) {
         free(veiculos);
@@ -256,7 +273,7 @@ int main(void) {
     }
 
     selectionSort(resposta, quantidadeResposta);
-    for (size_t i = 0; i < quantidadeResposta; i++) {
+    for (int i = 0; i < quantidadeResposta; i++) {
         imprimirVeiculo(&resposta[i]);
     }
 

@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define CAMINHO_CSV "/tmp/VEICULOS.CSV"
+#define CAMINHO_CSV "/tmp/veiculos.csv"
 #define TAMANHO_LINHA 4096
 #define TAMANHO_CAMPO 256
 #define TAMANHO_COMBUSTIVEL 16
@@ -33,13 +33,13 @@ typedef struct {
     Data dataRegistro;
 } Veiculo;
 
-static void copiarCampo(char *destino, size_t tamanho, const char *origem) {
+static void copiarCampo(char *destino, int tamanho, const char *origem) {
     while (*origem == ' ' || *origem == '\t' || *origem == '\n' || *origem == '\r') {
         origem++;
     }
 
     snprintf(destino, tamanho, "%s", origem);
-    size_t fim = strlen(destino);
+    int fim = (int)strlen(destino);
     while (fim > 0 && (destino[fim - 1] == ' ' || destino[fim - 1] == '\t'
             || destino[fim - 1] == '\n' || destino[fim - 1] == '\r')) {
         destino[--fim] = '\0';
@@ -150,12 +150,12 @@ static void imprimirVeiculo(const Veiculo *veiculo) {
 
     for (int i = 0; i < veiculo->quantidadeCombustiveis; i++) {
         if (i > 0) {
-            printf(", ");
+            printf(",");
         }
         printf("%s", veiculo->combustivel[i]);
     }
 
-    printf("] ## %d ## %g ## %s ## %s ## %g ## %g ## %g ## %s ## %02d/%02d/%04d]\n",
+    printf("] ## %d ## %.1f ## %s ## %s ## %.2f ## %.2f ## %.1f ## %s ## %02d/%02d/%04d]\n",
             veiculo->cilindros, veiculo->cilindrada, veiculo->transmissao,
             veiculo->tracao, veiculo->consumoCidade, veiculo->consumoEstrada,
             veiculo->co2, veiculo->turbo ? "true" : "false",
@@ -163,8 +163,8 @@ static void imprimirVeiculo(const Veiculo *veiculo) {
             veiculo->dataRegistro.ano);
 }
 
-static Veiculo *pesquisaSequencial(Veiculo *veiculos, size_t quantidade, int id) {
-    for (size_t i = 0; i < quantidade; i++) {
+static Veiculo *pesquisaSequencial(Veiculo *veiculos, int quantidade, int id) {
+    for (int i = 0; i < quantidade; i++) {
         if (veiculos[i].id == id) {
             return &veiculos[i];
         }
@@ -178,8 +178,8 @@ int main(void) {
         return 1;
     }
 
-    size_t capacidade = 128;
-    size_t quantidade = 0;
+    int capacidade = 128;
+    int quantidade = 0;
     Veiculo *veiculos = malloc(capacidade * sizeof(Veiculo));
     char linha[TAMANHO_LINHA];
 
