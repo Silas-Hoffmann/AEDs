@@ -12,3 +12,4 @@ out/
 .iml
 *.class
 saida.txt
+*.txt
