@@ -1,13 +1,44 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 #define CAMINHO_CSV "/tmp/veiculos.csv"
 #define TAMANHO_LINHA 4096
 #define TAMANHO_CAMPO 256
 #define TAMANHO_COMBUSTIVEL 16
 #define TAMANHO_TABELA 83
+
+static int str_len(const char *s) {
+    int i = 0;
+    while (s[i] != '\0') {
+        i++;
+    }
+    return i;
+}
+
+static int str_cmp(const char *s1, const char *s2) {
+    int i = 0;
+    while (s1[i] != '\0' && s2[i] != '\0') {
+        if (s1[i] != s2[i]) {
+            return (unsigned char)s1[i] - (unsigned char)s2[i];
+        }
+        i++;
+    }
+    return (unsigned char)s1[i] - (unsigned char)s2[i];
+}
+
+static char *str_chr(char *s, char c) {
+    while (*s != '\0') {
+        if (*s == c) {
+            return s;
+        }
+        s++;
+    }
+    if (c == '\0') {
+        return s;
+    }
+    return NULL;
+}
 
 typedef struct {
     int ano;
@@ -45,7 +76,7 @@ static void copiarCampo(char *destino, int tamanho, const char *origem) {
     }
 
     snprintf(destino, tamanho, "%s", origem);
-    int fim = (int)strlen(destino);
+    int fim = str_len(destino);
     while (fim > 0 && (destino[fim - 1] == ' ' || destino[fim - 1] == '\t'
             || destino[fim - 1] == '\n' || destino[fim - 1] == '\r')) {
         destino[--fim] = '\0';
@@ -53,7 +84,7 @@ static void copiarCampo(char *destino, int tamanho, const char *origem) {
 }
 
 static void removerQuebraDeLinha(char *s) {
-    size_t len = strlen(s);
+    int len = str_len(s);
     while (len > 0 && (s[len - 1] == '\n' || s[len - 1] == '\r')) {
         s[len - 1] = '\0';
         len--;
@@ -62,13 +93,13 @@ static void removerQuebraDeLinha(char *s) {
 
 static char *proximoCampo(char **linha) {
     char *campo = *linha;
-    char *separador = strchr(campo, ',');
+    char *separador = str_chr(campo, ',');
 
     if (separador != NULL) {
         *separador = '\0';
         *linha = separador + 1;
     } else {
-        *linha = campo + strlen(campo);
+        *linha = campo + str_len(campo);
     }
 
     return campo;
@@ -111,7 +142,7 @@ static void parseCombustiveis(Veiculo *veiculo, const char *texto) {
 
     char *inicio = copia;
     while (*inicio != '\0' && veiculo->quantidadeCombustiveis < TAMANHO_COMBUSTIVEL) {
-        char *separador = strchr(inicio, ';');
+        char *separador = str_chr(inicio, ';');
         if (separador != NULL) {
             *separador = '\0';
         }
@@ -148,7 +179,7 @@ static int parseVeiculo(Veiculo *veiculo, char *linha) {
     veiculo->consumoCidade = converterDecimal(campos[10]);
     veiculo->consumoEstrada = converterDecimal(campos[11]);
     veiculo->co2 = converterDecimal(campos[12]);
-    veiculo->turbo = strcmp(campos[13], "true") == 0;
+    veiculo->turbo = str_cmp(campos[13], "true") == 0;
     veiculo->dataRegistro = parseData(campos[14]);
 
     return 1;
@@ -226,13 +257,13 @@ static void pesquisarHash(TabelaHashRehash *th, const char *modelo) {
     int pos = hash1(soma);
     int encontrada = -1;
 
-    if (th->tabela[pos] != NULL && strcmp(th->tabela[pos]->modelo, modelo) == 0) {
+    if (th->tabela[pos] != NULL && str_cmp(th->tabela[pos]->modelo, modelo) == 0) {
         encontrada = pos;
     }
 
     if (encontrada == -1) {
         pos = hash2(soma);
-        if (th->tabela[pos] != NULL && strcmp(th->tabela[pos]->modelo, modelo) == 0) {
+        if (th->tabela[pos] != NULL && str_cmp(th->tabela[pos]->modelo, modelo) == 0) {
             encontrada = pos;
         }
     }
@@ -301,7 +332,7 @@ int main(void) {
     char chave[TAMANHO_CAMPO];
     while (fgets(chave, sizeof(chave), stdin) != NULL) {
         removerQuebraDeLinha(chave);
-        if (strcmp(chave, "FIM") == 0) {
+        if (str_cmp(chave, "FIM") == 0) {
             break;
         }
         pesquisarHash(&th, chave);

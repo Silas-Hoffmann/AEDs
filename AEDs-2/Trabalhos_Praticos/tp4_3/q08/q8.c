@@ -1,12 +1,43 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 #define CAMINHO_CSV "/tmp/veiculos.csv"
 #define TAMANHO_LINHA 4096
 #define TAMANHO_CAMPO 256
 #define TAMANHO_COMBUSTIVEL 16
+
+static int str_len(const char *s) {
+    int i = 0;
+    while (s[i] != '\0') {
+        i++;
+    }
+    return i;
+}
+
+static int str_cmp(const char *s1, const char *s2) {
+    int i = 0;
+    while (s1[i] != '\0' && s2[i] != '\0') {
+        if (s1[i] != s2[i]) {
+            return (unsigned char)s1[i] - (unsigned char)s2[i];
+        }
+        i++;
+    }
+    return (unsigned char)s1[i] - (unsigned char)s2[i];
+}
+
+static char *str_chr(char *s, char c) {
+    while (*s != '\0') {
+        if (*s == c) {
+            return s;
+        }
+        s++;
+    }
+    if (c == '\0') {
+        return s;
+    }
+    return NULL;
+}
 
 typedef struct {
     int ano;
@@ -50,7 +81,7 @@ static void copiarCampo(char *destino, int tamanho, const char *origem) {
     }
 
     snprintf(destino, tamanho, "%s", origem);
-    int fim = (int)strlen(destino);
+    int fim = str_len(destino);
     while (fim > 0 && (destino[fim - 1] == ' ' || destino[fim - 1] == '\t'
             || destino[fim - 1] == '\n' || destino[fim - 1] == '\r')) {
         destino[--fim] = '\0';
@@ -58,7 +89,7 @@ static void copiarCampo(char *destino, int tamanho, const char *origem) {
 }
 
 static void removerQuebraDeLinha(char *s) {
-    size_t len = strlen(s);
+    int len = str_len(s);
     while (len > 0 && (s[len - 1] == '\n' || s[len - 1] == '\r')) {
         s[len - 1] = '\0';
         len--;
@@ -67,13 +98,13 @@ static void removerQuebraDeLinha(char *s) {
 
 static char *proximoCampo(char **linha) {
     char *campo = *linha;
-    char *separador = strchr(campo, ',');
+    char *separador = str_chr(campo, ',');
 
     if (separador != NULL) {
         *separador = '\0';
         *linha = separador + 1;
     } else {
-        *linha = campo + strlen(campo);
+        *linha = campo + str_len(campo);
     }
 
     return campo;
@@ -116,7 +147,7 @@ static void parseCombustiveis(Veiculo *veiculo, const char *texto) {
 
     char *inicio = copia;
     while (*inicio != '\0' && veiculo->quantidadeCombustiveis < TAMANHO_COMBUSTIVEL) {
-        char *separador = strchr(inicio, ';');
+        char *separador = str_chr(inicio, ';');
         if (separador != NULL) {
             *separador = '\0';
         }
@@ -153,7 +184,7 @@ static int parseVeiculo(Veiculo *veiculo, char *linha) {
     veiculo->consumoCidade = converterDecimal(campos[10]);
     veiculo->consumoEstrada = converterDecimal(campos[11]);
     veiculo->co2 = converterDecimal(campos[12]);
-    veiculo->turbo = strcmp(campos[13], "true") == 0;
+    veiculo->turbo = str_cmp(campos[13], "true") == 0;
     veiculo->dataRegistro = parseData(campos[14]);
 
     return 1;
@@ -257,14 +288,14 @@ static struct No *rotacaoEsqDir(struct No *no) {
 
 static void balancear(struct arvore *arv, struct No *bisavo, struct No *avo, struct No *pai, struct No *i) {
     if (pai->cor == true) {
-        if (strcmp(pai->elemento->modelo, avo->elemento->modelo) > 0) {
-            if (strcmp(i->elemento->modelo, pai->elemento->modelo) > 0) {
+        if (str_cmp(pai->elemento->modelo, avo->elemento->modelo) > 0) {
+            if (str_cmp(i->elemento->modelo, pai->elemento->modelo) > 0) {
                 avo = rotacaoEsq(avo);
             } else {
                 avo = rotacaoDirEsq(avo);
             }
         } else {
-            if (strcmp(i->elemento->modelo, pai->elemento->modelo) < 0) {
+            if (str_cmp(i->elemento->modelo, pai->elemento->modelo) < 0) {
                 avo = rotacaoDir(avo);
             } else {
                 avo = rotacaoEsqDir(avo);
@@ -273,7 +304,7 @@ static void balancear(struct arvore *arv, struct No *bisavo, struct No *avo, str
 
         if (bisavo == NULL) {
             arv->raiz = avo;
-        } else if (strcmp(avo->elemento->modelo, bisavo->elemento->modelo) < 0) {
+        } else if (str_cmp(avo->elemento->modelo, bisavo->elemento->modelo) < 0) {
             bisavo->esq = avo;
         } else {
             bisavo->dir = avo;
@@ -296,7 +327,7 @@ static void inserir_rec(struct arvore *arv, Veiculo *elemento, struct No *bisavo
             return;
         }
 
-        int cmpPai = strcmp(elemento->modelo, pai->elemento->modelo);
+        int cmpPai = str_cmp(elemento->modelo, pai->elemento->modelo);
         if (cmpPai < 0) {
             i = pai->esq = criarNoCor(elemento, true);
         } else if (cmpPai > 0) {
@@ -323,7 +354,7 @@ static void inserir_rec(struct arvore *arv, Veiculo *elemento, struct No *bisavo
         }
     }
 
-    int cmpI = strcmp(elemento->modelo, i->elemento->modelo);
+    int cmpI = str_cmp(elemento->modelo, i->elemento->modelo);
     if (cmpI < 0) {
         inserir_rec(arv, elemento, avo, pai, i, i->esq);
     } else if (cmpI > 0) {
@@ -335,15 +366,15 @@ static void inserir(struct arvore *arv, Veiculo *elemento) {
     if (arv->raiz == NULL) {
         arv->raiz = criarNo(elemento);
     } else if (arv->raiz->esq == NULL && arv->raiz->dir == NULL) {
-        int cmp = strcmp(elemento->modelo, arv->raiz->elemento->modelo);
+        int cmp = str_cmp(elemento->modelo, arv->raiz->elemento->modelo);
         if (cmp < 0) {
             arv->raiz->esq = criarNo(elemento);
         } else if (cmp > 0) {
             arv->raiz->dir = criarNo(elemento);
         }
     } else if (arv->raiz->esq == NULL) {
-        int cmpRaiz = strcmp(elemento->modelo, arv->raiz->elemento->modelo);
-        int cmpDir = strcmp(elemento->modelo, arv->raiz->dir->elemento->modelo);
+        int cmpRaiz = str_cmp(elemento->modelo, arv->raiz->elemento->modelo);
+        int cmpDir = str_cmp(elemento->modelo, arv->raiz->dir->elemento->modelo);
         if (cmpRaiz < 0) {
             arv->raiz->esq = criarNo(elemento);
         } else if (cmpDir < 0) {
@@ -355,8 +386,8 @@ static void inserir(struct arvore *arv, Veiculo *elemento) {
             arv->raiz->dir->elemento = elemento;
         }
     } else if (arv->raiz->dir == NULL) {
-        int cmpRaiz = strcmp(elemento->modelo, arv->raiz->elemento->modelo);
-        int cmpEsq = strcmp(elemento->modelo, arv->raiz->esq->elemento->modelo);
+        int cmpRaiz = str_cmp(elemento->modelo, arv->raiz->elemento->modelo);
+        int cmpEsq = str_cmp(elemento->modelo, arv->raiz->esq->elemento->modelo);
         if (cmpRaiz > 0) {
             arv->raiz->dir = criarNo(elemento);
         } else if (cmpEsq > 0) {
@@ -385,7 +416,7 @@ static void pesquisarComCaminho(struct No *raiz, const char *chave) {
 
     pos += snprintf(caminho + pos, sizeof(caminho) - pos, "raiz");
     while (atual != NULL) {
-        int cmp = strcmp(chave, atual->elemento->modelo);
+        int cmp = str_cmp(chave, atual->elemento->modelo);
         if (cmp == 0) {
             printf("%s SIM\n", caminho);
             return;
@@ -465,7 +496,7 @@ int main(void) {
     char chave[TAMANHO_CAMPO];
     while (fgets(chave, sizeof(chave), stdin) != NULL) {
         removerQuebraDeLinha(chave);
-        if (strcmp(chave, "FIM") == 0) {
+        if (str_cmp(chave, "FIM") == 0) {
             break;
         }
         pesquisarComCaminho(arv->raiz, chave);
